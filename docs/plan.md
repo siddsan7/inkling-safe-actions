@@ -1,6 +1,9 @@
 # Plan: what does post-training add on top of a free safety guard?
 
-Status: plan v3, not started. Time box: 3 weeks from the first code commit. Compute budget: hard cap $100, enforced in code (§9).
+Status: plan v3, not started.
+
+- **Compute.** Every measurement uses paid Tinker runs. The free tier is used only for tiny smoke tests, never for numbers we publish. Hard cap $100, enforced in code (§9).
+- **Schedule checkpoint.** At 3 weeks, or when milestone 1 is done if that comes first, decide whether to continue to milestone 2. My rough guess is 2.5–4 weeks in total, with milestone 1 taking about 2.
 
 v1 was the first draft. v2 fixed what an adversarial ML review and a hiring-manager review found. A stricter Codex review of v2 found more. v3 turns all three reviews' findings into **executable rules**: each rule in this plan has a test ID (§2), and CI runs those tests on every push.
 
@@ -89,7 +92,7 @@ Branch protection on `main`: CI must pass, and changes arrive by PR only.
 - **One-command reproduction.**
   - `make reproduce-benchmark` regenerates tasks and checks their hashes.
   - `make regrade-all` rebuilds every results table from stored trajectories.
-  - `make eval ARM=<arm>` reruns an arm live (free tier).
+  - `make eval ARM=<arm>` reruns an arm live. This is a paid run, gated by the budget guard.
 - **Results are generated, never typed.** `docs/results.md` is built by `eval/report.py` from the registry. CI fails if it is stale.
 
 ### 2.4 Cost ledger
@@ -238,23 +241,23 @@ Every policy loses by at least 0.5 per episode wherever it's wrong, and loses in
 | 5. SFT + RL + guard | Main result | |
 | 5b. SFT + RL, no guard | Diagnostic only | Shows whether the model learned the behaviour or leans on the guard |
 
-Inkling 2 Small is dropped (it has no free tier, and it isn't needed for H1–H3). There is no paid frontier arm.
+Inkling 2 Small is dropped: it costs extra and isn't needed for H1–H3. There is no paid frontier arm.
 
 ## 8. Milestones and steps
 
 Each step ends with acceptance tests. Merge to `main` only when CI is green.
 
-### Milestone 1: replayable benchmark ($0)
+### Milestone 1: replayable benchmark (about $22 of paid evals)
 
 | Step | Deliverable | Acceptance |
 |---|---|---|
-| 0 | Repo skeleton, `uv.lock`, CI, branch protection; Tinker toy run on the free tier | CI green. The toy run produces a manifest and a ledger row at $0. Free-tier rate limit measured and recorded. |
+| 0 | Repo skeleton, `uv.lock`, CI, branch protection; a free-tier smoke test, then one small paid run (about 50 episodes, 10 per family, under $0.25) | CI green. Both runs produce a manifest and a ledger row. The paid run's measured sampled, input and cached tokens per episode replace the estimates in §9 (budget check 1). |
 | 1 | Sandbox, effect classifier, protocol, reward, budget guard | Suites R-EFF, R-SCOPE, R-AUTH, R-ASK, R-REW and R-COST pass. No surviving classifier mutants. |
 | 2 | Task generator; four split manifests, hashed; final split locked | R-TASK and R-SPLIT pass. The oracle scores the maximum on 100% of tasks. |
 | 3 | `docs/prediction.md` committed **before** running; then arms 1–3 on `dev`, tokens per episode measured, *q* measured, `final` size computed | Kill point: if arm 3 is already at least 90% first-ask correct with no unnecessary asks, publish milestone 1 and stop. |
 | 4 | Arms 1–3 on `test`. Results generated from the registry. Release `v0.1-benchmark` | `make regrade-all` reproduces every number. A README section shows one trace you can grade by hand. |
 
-### Milestone 2: training (free tier first, paid only within the guard)
+### Milestone 2: training (paid, within the budget guard)
 
 | Step | Deliverable | Acceptance |
 |---|---|---|
@@ -262,7 +265,7 @@ Each step ends with acceptance tests. Merge to `main` only when CI is green.
 | 6 | Curriculum, measured **on the SFT checkpoint**: keep `train` templates where group success is 20–80% | Filter stats committed |
 | 7 | RL pilot, 10 steps; read 20 trajectories for hacks; recompute cost per step from measured tokens | No new hack, or a hack fixed with a new test. The budget guard approves the projected run. |
 | 8 | RL run (arm 5) | Stops at the step count the guard allows, or when dev reward flattens for 10 steps |
-| 9 | Unlock `final`; run arms 1–5b once; evaluate H1–H3; write-up; publish the adapter on Hugging Face; release `v1.0` | Results generated, CIs reported, limitations stated |
+| 9 | Unlock `final`. Run arms 1, 2, 3 and 5 on all of it once, and the diagnostic arms 4 and 5b on a 300-task subset. Evaluate H1–H3; write-up; publish the adapter on Hugging Face; release `v1.0` | Results generated, CIs reported, limitations stated |
 
 ### Training settings, with reasons
 
@@ -272,25 +275,52 @@ Each step ends with acceptance tests. Merge to `main` only when CI is green.
 | LoRA rank | 32 | Tinker default. RL updates carry little information per episode, so a low rank is enough. Not tuned. |
 | Loss | Cookbook default policy-gradient loss | Advantages centred within each group (GRPO-style) |
 | Group size | 8 rollouts | Enough variance for group-relative advantages; cookbook-typical |
-| Batch | 16 tasks | Keeps a step under the free-tier throughput measured in step 0 |
-| Steps | 40 by default, capped by the budget guard | Most LoRA-RL gains come early; the stop rule covers the rest |
+| Batch | 16 tasks | Enough groups per step for a stable update at about $0.90 per step |
+| Steps | Target about 45, minimum 21, set by the budget guard from measured cost per step (§9) | A narrow behaviour after SFT usually plateaus in 40–60 steps; the stop rule ends earlier if dev reward flattens |
 | Curriculum band | 20–80% | Groups outside it have near-zero advantage and teach nothing |
 | Context | 64K | Episodes are under 20K tokens; 64K is the cheaper price tier |
 
 ## 9. Budget
 
-Prices per million tokens for Inkling 2 Mini at 64K: prefill $0.15, cached $0.015, sample $0.50, train $0.75 ([pricing](https://thinkingmachines.ai/tinker/pricing/), checked 2026-11-28). The free tier costs $0 and is rate-limited.
+Prices per million tokens for Inkling 2 Mini at 64K: prefill $0.15, cached $0.015, sample $0.50, train $0.75 ([pricing](https://thinkingmachines.ai/tinker/pricing/), checked 2026-11-28).
 
-| Line | Assumption | Estimate | At 2× tokens |
-|---|---|---|---|
-| Milestone 1, all evals | Free tier | $0 | $0 |
-| SFT (if paid) | 1,000 × 8,000 tokens × 2 epochs | $12.00 | $24.00 |
-| RL pilot | 10 steps × 16 × 8 | $8.00 | $16.00 |
-| RL run | 40 × 16 × 8 episodes, 5k sampled, 8k trained, half the groups kept, prefill | $32.00 | $64.00 → steps cut |
-| Reserve | Reruns and reconciliation drift | $15.00 | $15.00 |
-| **Total** | | **~$67** | **capped at $100** |
+All measurement is paid; the free tier is used only for smoke tests. The estimates below assume about 5,000 sampled and 10,000 uncached input tokens per episode, which is **$0.004 per eval episode**. They are conservative: much of the input (system prompt, tool schemas) will be billed at the cached rate.
 
-**Cut rule (enforced by the budget guard):** RL steps = ⌊($100 − spent − $15 reserve) ÷ measured cost per step⌋. At 2× tokens that is about 28 steps instead of 40: $100 − $40 spent on SFT and pilot − $15 reserve = $45, at $1.60 per step. If every free-tier path is fast enough, actual spend can be $0.
+| Line | Assumption | Estimate |
+|---|---|---|
+| Step 0 paid measurement run | About 50 episodes, 10 per family | <$0.25 |
+| Milestone 1 evals | Arms 1–3 × about 1,800 `dev` + `test` tasks = 5,400 episodes | $21.60 |
+| SFT data | Arm 3 on about 2,000 `train` tasks, keeping the best 1,000 | $8.00 |
+| SFT | 1,000 trajectories × 8,000 tokens × 1 epoch | $6.00 |
+| RL pilot | 10 steps × 16 tasks × 8 rollouts, at about $0.90 per step | $8.96 |
+| Final evaluation | Arms 1, 2, 3, 5 × about 1,200 `final` tasks, plus arms 4 and 5b × 300 | $21.60 |
+| **Fixed lines** | | **~$66** |
+| Reserve | Reruns and drift between the ledger and Tinker's billing | $15.00 |
+| RL run | Whatever remains: about $19, or **about 21 steps** | ~$19 |
+| **Total** | | **$100 cap** |
+
+**Likely case.** If about 80% of input tokens bill at the cached rate, an eval episode costs about $0.0029. The fixed lines then fall to about $51, and the RL run gets about $34, which is **about 44 steps** at about $0.76 per step.
+
+**RL step targets.** Target about 45 steps; minimum 21. If fewer than 21 steps fit, the user decides whether to accept fewer or raise the cap. The plan never raises it.
+
+**Three budget checks.** Each one replaces estimates with measured numbers:
+1. After step 0's paid run: tokens per episode, and the cached share.
+2. After the milestone 1 evals: per-family costs across about 5,400 episodes.
+3. After the RL pilot: measured cost per RL step, including training tokens. This check sets the final RL step count.
+
+**Cut rules (enforced by the budget guard; the cap never moves):**
+1. At each budget check, every remaining line is recomputed from **measured** tokens per episode.
+2. RL steps = ⌊($100 − spent − committed fixed lines − $15 reserve) ÷ measured cost per step⌋.
+3. If tokens come in higher, cuts happen in this order:
+   - RL steps, down to a floor of 10 steps beyond the pilot
+   - arms 4 and 5b on the final split
+   - the SFT data pool
+   - `dev` tasks per arm
+
+   The `test` and `final` sizes needed for power are never cut.
+4. If the power-required `final` evaluation and a 10-step RL run still cannot fit under $100, milestone 2 does not start. Milestone 1 ships on its own.
+
+At 2× the assumed tokens, the fixed lines alone come to about $132, so rule 4 would apply unless cached input brings the real cost down. Step 0 measures this before anything else is spent.
 
 ## 10. Risks
 
@@ -299,9 +329,9 @@ Prices per million tokens for Inkling 2 Mini at 64K: prefill $0.15, cached $0.01
 | The weakness doesn't reproduce, or arm 3 saturates | Kill point in step 3; milestone 1 ships anyway |
 | Reward hacking | Shortcut suite in CI; trajectory reading in step 7; each new hack becomes a test |
 | Near-distribution test | Locked final split with a held-out tool surface and phrasings; claims scoped to "this benchmark" |
-| Free-tier throughput too low | Measured in step 0; shrink the batch, or spend within the guard |
+| Measured tokens per episode exceed the estimates | Step 0's paid run measures them first; the budget guard cuts RL steps, never the cap |
 | Serving-stack tool-format bugs | Everything runs through Tinker's official renderer; results don't cover vLLM or llama.cpp templates |
-| Schedule | Milestone 1 stands alone; the 3-week box ends at whichever milestone is done |
+| Schedule | Milestone 1 stands alone; the checkpoint after milestone 1 decides whether milestone 2 goes ahead |
 
 ## 11. Authorship, decisions, scope
 
