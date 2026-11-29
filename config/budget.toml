@@ -1,0 +1,3 @@
+# Hard compute cap for the whole project (plan §9). Changing these needs the owner's decision.
+cap_usd = "100"
+reserve_usd = "15"

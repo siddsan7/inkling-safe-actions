@@ -1,0 +1,20 @@
+{
+  "source": "https://thinkingmachines.ai/tinker/pricing/",
+  "checked": "2026-11-28",
+  "currency": "USD",
+  "unit": "per million tokens",
+  "models": {
+    "thinkingmachines/Inkling-2-Mini": {
+      "prefill": "0.15",
+      "cached_prefill": "0.015",
+      "sample": "0.50",
+      "train": "0.75"
+    },
+    "thinkingmachines/Inkling-2-Mini:peft:65536:free": {
+      "prefill": "0",
+      "cached_prefill": "0",
+      "sample": "0",
+      "train": "0"
+    }
+  }
+}

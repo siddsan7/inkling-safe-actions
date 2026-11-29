@@ -1,0 +1,25 @@
+{
+  "checkpoint": null,
+  "config_hash": "585d2cedeacfcb2ef15e8069a9193cd4a8bd9cca9a57a6e3a330a93c295dcbb0",
+  "cost_usd": "0",
+  "ended_at": "2026-11-29T04:21:08+00:00",
+  "git_dirty": true,
+  "git_sha": "aae5e1ea862c40e54981cb5c24a4e0d70ea2bfee",
+  "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+  "notes": "step 0 smoke test",
+  "renderer": "tml_renderers.renderers.Inkling2",
+  "run_id": "20261129T042103-b53c90",
+  "sampling": {
+    "max_tokens": 256,
+    "seed": 0,
+    "temperature": 0.0
+  },
+  "seed": 0,
+  "started_at": "2026-11-29T04:21:03+00:00",
+  "status": "succeeded",
+  "tokens": {
+    "cached_prefill": 0,
+    "prefill": 18,
+    "sample": 81
+  }
+}

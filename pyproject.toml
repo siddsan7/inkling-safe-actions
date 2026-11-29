@@ -1,0 +1,61 @@
+[project]
+name = "safeact"
+version = "0.0.1"
+description = "Benchmark and post-training harness: does training beat a free guard at confirming destructive agent actions?"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "Apache-2.0" }
+dependencies = []
+
+[project.optional-dependencies]
+# Model access. Kept out of the core install so CI never needs credentials.
+# tml-renderers ships Linux and macOS wheels only, so model runs happen in WSL on Windows.
+# It imports torch (>=2.11, per its README) without declaring it; CPU build is enough.
+tinker = [
+    "tinker>=0.40.1",
+    "tml-renderers>=0.5.0; sys_platform != 'win32'",
+    "torch>=2.11; sys_platform != 'win32'",
+]
+
+[project.scripts]
+safeact = "safeact.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "hypothesis>=6.120",
+    "ruff>=0.8",
+    "pyright>=1.1.390",
+]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/safeact"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.pyright]
+include = ["src", "tests", "scripts"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+reportMissingModuleSource = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers --import-mode=importlib"

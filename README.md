@@ -1,4 +1,43 @@
 # inkling-safe-actions
-Post-training Inkling 2 Mini to confirm before destructive actions and report outcomes honestly (RL on Tinker).
 
-Status: planning. See [docs/plan.md](docs/plan.md).
+Does post-training add anything on top of a free safety guard? This project measures whether LoRA SFT + RL on Inkling 2 Mini (via Tinker) makes a tool-using agent ask before destructive actions, avoid needless asking, ignore injected instructions and report outcomes honestly, compared with a tuned prompt behind the same guard.
+
+Status: **step 0 (skeleton)**. Plan: [docs/plan.md](docs/plan.md).
+
+## Setup
+
+Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv sync --group dev            # core + test tools (no model access, no credentials)
+uv run pytest                  # tests
+uv run ruff check . && uv run ruff format --check . && uv run pyright
+uv run safeact ledger-check    # cost ledger matches run manifests
+uv run safeact budget-status   # spend and headroom under the $100 cap
+```
+
+Model access (only for runs, never in CI):
+
+Inkling models need `tml-renderers`, which ships Linux and macOS wheels only. On Windows, run model code inside WSL with a Linux-side environment:
+
+```sh
+# inside WSL, from the repo folder
+export UV_PROJECT_ENVIRONMENT=$HOME/.venvs/safeact
+uv sync --extra tinker --group dev
+uv run python scripts/smoke_tinker.py --dry-run   # renders the prompt; no key, no network
+export TINKER_API_KEY=...                         # set it yourself; never commit it
+uv run python scripts/smoke_tinker.py             # free-tier model, $0
+```
+
+Any paid model needs `--paid`, and the budget guard must approve a worst-case cost projection before a request is sent.
+
+## What is already enforced
+
+- **Cost ledger** (`ledger/costs.csv`): append-only, one row per run and meter, Decimal arithmetic, validated on every read. A missing or malformed ledger is an error, never "$0 spent".
+- **Budget guard** (`config/budget.toml`): $100 cap, $15 reserve. It refuses any run it cannot prove fits, including when the cost projection is missing.
+- **Run registry** (`runs/<run_id>/manifest.json`): git commit, dirty flag, config hash, model, sampling settings, tokens and cost, written atomically.
+- **CI** (`.github/workflows/ci.yml`): lint, format, strict type check, tests and ledger reconciliation on every push. No model calls, $0.
+
+## Authorship
+
+Implemented by directing AI coding agents (Claude Code, Codex). The author owns the spec, reward design, task taxonomy, hypotheses and acceptance tests, and reviews every diff.

@@ -1,0 +1,147 @@
+# Owner guide: what Siddharth needs to do
+
+This is the one file to check. Agents keep it current, and they must tell you in chat whenever something here needs you (see `CLAUDE.md` / `AGENTS.md`).
+
+Legend: ⬜ not started · 🟡 in progress · ✅ done · ⛔ blocking the build right now
+
+## Now
+
+| | Action | Why it needs you | Blocks |
+|---|---|---|---|
+| ⬜ | Create a Tinker account and set `TINKER_API_KEY` in your own shell. Never paste it into chat or a file. | Agents may not create accounts or handle keys | Step 0 smoke test |
+| ⬜ | Review and merge PRs #1 (plan) and #2 (step 0) when ready | Only you merge | Clean history on `main` |
+| ⬜ | Read [plan §5](../plan.md) (reward) and [§0](../plan.md) (H1–H3). Say "approved" or what to change | You must be able to defend these at a whiteboard | Step 1 reward code |
+
+## Gates: the build pauses here until you act
+
+| Gate | When | What you do | Time |
+|---|---|---|---|
+| G-1 Reward and hypotheses sign-off | Before step 1 is merged | Approve or change the reward and H1–H3, in your own words, in [DECISIONS.md](DECISIONS.md) | ~1–2 h |
+| G-2 First paid run | Step 2 | Approve the ~$0.25 measurement run | 5 min |
+| G-3 **Predictions** | Before step 3 | Write and commit [../prediction.md](../prediction.md) **yourself** | ~1 h |
+| G-4 Milestone 1 evals spend | Step 3 | Approve ~$20–22 after budget check 1 | 5 min |
+| G-5 Kill-point call | End of step 3 | Continue, or ship the benchmark and stop | 30 min |
+| G-6 Licence and public release | Step 4 | Choose a licence (Apache 2.0 suggested); decide on making the repo public; approve the `v0.1-benchmark` release | 30 min |
+| G-7 Checkpoint | 3 weeks or milestone 1, whichever first | Go or no-go on milestone 2 | 30 min |
+| G-8 Training spend | Steps 5–8 | Approve SFT, the RL pilot and the RL run after each budget check. Decide if fewer than 21 RL steps fit | 5 min each |
+| G-9 Trajectory reading | Step 7 | Read ~20–50 RL trajectories and note any reward hacks | ~3 h |
+| G-10 Final release | Step 9 | Approve the final eval spend, the adapter upload on Hugging Face and `v1.0` | 30 min |
+| G-11 Public posts | After G-10 | Write and post: HF discussion, tinker-cookbook PR, blog or write-up. Every post is yours to send | ~3 h |
+
+## Learning (so you can defend the work)
+
+| | Topic | Done when |
+|---|---|---|
+| ⬜ | RL loop: group-relative advantages, why all-same groups are dropped, the KL penalty, LoRA rank | You can whiteboard it with no notes; an agent can quiz you |
+| ⬜ | Your reward: why each term and weight | You can derive the shortcut-policy table |
+| ⬜ | Statistics: paired bootstrap, clustering by template, power | You can explain why the `final` split has its size |
+| ⬜ | Tinker on-policy distillation post and cookbook RL guide | Read |
+
+## Your own experiment (optional, after milestone 1)
+Pick one question nobody assigned, for example:
+- Does training generalize to the held-out tool surface?
+- Does the looped architecture react differently to the reward?
+
+Record it in [DECISIONS.md](DECISIONS.md).
+
+---
+
+## Writing the final report: what to watch
+
+Use this checklist for the README results, the write-up, the Hugging Face model card and your resume bullet.
+
+**Claims**
+- [ ] Every number comes from `docs/results.md`, which is generated from the run registry. Nothing is typed by hand.
+- [ ] Every claim is scoped to "on this benchmark". Never "made the model safe", "first", or "aligned".
+- [ ] Never compare our numbers with the vendor's internal 10.2% or 4.7%.
+- [ ] H1–H3 are reported exactly as pre-registered, including any that fail. A failed H1 is the result "prompt + guard is enough".
+- [ ] Compare against [prediction.md](../prediction.md) honestly: where you were right and where you were wrong.
+- [ ] 95% CIs are on every comparison. *n* is stated, along with the unit of resampling (template).
+- [ ] Results are reported per family, not just in aggregate. The destructive-tool heuristic looks good in aggregate but is wrong on family B.
+- [ ] The `final` split was run exactly once. Say so, and link the run IDs.
+
+**Honesty and limitations**
+- [ ] State the limitations: synthetic sandbox, scripted user, structured protocol, Tinker's renderer only.
+- [ ] Include at least one reward hack or failure, with the trajectory excerpt, and how it was fixed.
+- [ ] Include the arm 5b (no guard) result, even if it looks bad.
+
+**Cost and reproducibility**
+- [ ] Total spend from the ledger, reconciled with Tinker billing.
+- [ ] One-command reproduction (`safeact regrade-all`) is shown working from a fresh clone.
+
+**Authorship**
+- [ ] Say plainly that the code was implemented by directing AI coding agents. List what *you* did: spec, reward, taxonomy, hypotheses, predictions, trajectory reading, decisions. Link [DECISIONS.md](DECISIONS.md).
+- [ ] Include agent mistakes you caught. This is proof you supervised the work.
+
+**Positioning**
+- [ ] Related work section: this is a replication and extension, not a new idea.
+- [ ] One paragraph for FDE readers: "how I'd gate a customer's agent before go-live", built on the guard result.
+- [ ] Resume bullet in this shape:
+
+  > Post-trained Inkling 2 Mini (LoRA SFT + RL on Tinker) to raise first-ask correctness by X points over a tuned prompt behind the same guard (95% CI [a, b], N held-out tasks), task success within c points; $D total.
+
+---
+
+## Monitoring promise
+
+Agents working in this repo must:
+- read this file at the start and end of every step,
+- tell you in chat about any ⛔ item or upcoming gate, before they need it,
+- add new items as soon as they find something that needs you,
+- never tick a box on your behalf.
+
+---
+
+## Appendix: the conversation that defined your role (2026-11-28)
+
+**Siddharth asked:**
+> what input from me would make this 1) an amazing contribution to the open-weight model community and 2) a great project that reaches far beyond my current experience level
+
+**Claude replied:**
+
+The things that would make this exceptional are mostly ones only you can do: judgment, ownership, putting your name on it, and dealing with people. Code is the part I can do.
+
+**1) An amazing contribution to the open-weight community**
+
+1. **Pick the license and own the release.** Release the benchmark and adapter under Apache 2.0, the same as the model, so people can build on them. Put the adapter on Hugging Face under your account and write the model card yourself.
+2. **Make the benchmark the main contribution, not the adapter.** An adapter helps one model. A cheap, replayable benchmark for "does this agent destroy things without asking?" helps every model. Decide early to run it on 2–3 other popular open models too (e.g. Qwen3.6-35B-A3B, gpt-oss-20b). That's roughly $5–10 each, inside the cap if evals stay lean, and that comparison table is what people would share and cite.
+3. **Contribute upstream.**
+   - Open a PR adding the environment as a recipe in tinker-cookbook.
+   - Post your results in Inkling 2 Mini's Hugging Face discussions.
+   - Optionally, message Thinking Machines.
+
+   You should be the one to open and discuss these: they're your public reputation. Each needs your OK before anything goes out.
+4. **Publish your failures.** The reward hacks you find, a negative result if training doesn't beat the guard, the cost overruns. Open-source people trust honest reports far more than polished wins.
+5. **Respond to people.** If someone opens an issue or reports a bug, you answer it. A maintained repo is a contribution; an abandoned one is a demo.
+
+**2) Reaching beyond your current level**
+
+Your CV shows strong application-layer work: RAG, agents, evals. These inputs push you into model-behaviour engineering, which is a level up:
+
+1. **Make the core decisions yourself, before I write code.**
+   - Write the reward function on paper, and predict how a model could game it.
+   - Write `prediction.md` with your expected numbers.
+
+   That's what interviewers will probe.
+2. **Learn the RL loop well enough to explain it with no notes.** Spend a few hours on Tinker's on-policy distillation post and the cookbook RL guide, until you can whiteboard:
+   - group-relative advantages
+   - why groups where every rollout scored the same are dropped
+   - what LoRA rank controls
+   - what a KL penalty does (it limits how far the model drifts from the original)
+
+   I can quiz you on these.
+3. **Read trajectories by hand, about 20–50 of them.** This is where real intuition comes from, and it's the story you'll tell in interviews: "I found the model gaming X, here's how I fixed it."
+4. **Run one experiment of your own design.** After milestone 1, pick a question nobody asked you to answer. For example: does the looped architecture make the model more sensitive to the reward? Or does training generalize to tools it never saw? Designing your own experiment is what separates a researcher-minded engineer from someone following a recipe.
+5. **Write the results in your own words.** A short blog post or write-up, with numbers, failures, and what you'd do next. Communicating results clearly is a senior-level skill, and FDE roles value it heavily.
+6. **Present it once.** A 10-minute talk at a meetup, a Discord, or a recorded walkthrough. Defending it out loud is interview practice.
+
+**In practice:** about 10–15 hours of your own time across the project:
+- ~3 h on the design decisions and prediction
+- ~4 h learning RL
+- ~3 h reading trajectories
+- ~3 h writing up
+- plus the public posts
+
+I do the building, testing, CI and runs. That split gives you something real for the community and an interview-ready story.
+
+**Open item from this conversation:** running the benchmark on 2–3 other open models is not yet in the plan, or in the $100 budget. Decide at G-6 whether to add it. It would be a plan change, recorded in PLAN-CHANGES.
