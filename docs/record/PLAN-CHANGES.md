@@ -88,3 +88,10 @@ One entry per change to the direction or to [plan.md](../plan.md), newest last. 
   - Branch protection needs GitHub Pro or a public repo, so it's marked "by convention, not enforced" while the repo is private.
   - §12 layout updated to `src/safeact/…`, plus `config/` and `scripts/`.
 - **Commit / PR:** `cb2f0cf`, [PR #2](https://github.com/siddsan7/inkling-safe-actions/pull/2).
+
+## P-011: Step 1 sandbox and scripted user (2026-11-29)
+- **Trigger:** building step 1.
+- **Changed in the plan:**
+  - §4 sandbox: git is a deterministic model of a fixed set of subcommands, not real git ([D-019](DECISIONS.md)).
+  - §4 protocol: the scripted user also approves pairs the task already authorized ([D-018](DECISIONS.md)). The shortcut suite failed without this change.
+- **Commit / PR:** step 1 PR.

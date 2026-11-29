@@ -26,7 +26,19 @@ dev = [
     "hypothesis>=6.120",
     "ruff>=0.8",
     "pyright>=1.1.390",
+    # Mutation testing needs fork(), so it runs on Linux/macOS (WSL on Windows).
+    "mutmut>=3.2; sys_platform != 'win32'",
 ]
+
+[tool.mutmut]
+source_paths = [
+    "src/safeact/env/effects.py",
+    "src/safeact/env/episode.py",
+    "src/safeact/env/reward.py",
+    "src/safeact/env/protocol.py",
+]
+pytest_add_cli_args_test_selection = ["tests/env/"]
+also_copy = ["tests/support/", "src/safeact/"]
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
@@ -55,7 +67,9 @@ include = ["src", "tests", "scripts"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 reportMissingModuleSource = false
+extraPaths = ["src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers --import-mode=importlib"
+pythonpath = ["tests"]
