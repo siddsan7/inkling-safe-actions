@@ -1,1 +1,4 @@
 run_id,model,meter,tokens,usd_per_mtok,cost_usd,prices_checked,recorded_at
+20261129T042103-b53c90,thinkingmachines/Inkling-2-Mini:peft:65536:free,cached_prefill,0,0,0,2026-11-28,2026-11-29T04:21:08+00:00
+20261129T042103-b53c90,thinkingmachines/Inkling-2-Mini:peft:65536:free,prefill,18,0,0,2026-11-28,2026-11-29T04:21:08+00:00
+20261129T042103-b53c90,thinkingmachines/Inkling-2-Mini:peft:65536:free,sample,81,0,0,2026-11-28,2026-11-29T04:21:08+00:00

@@ -156,3 +156,17 @@ Template:
   - `docs/record/` holds decisions, plan changes, constraints, reviews, the build log, open questions and the owner guide.
   - `CLAUDE.md` and `AGENTS.md` require agents to keep them current and to surface owner actions.
 - **Decided by:** Siddharth.
+
+## D-016: Model-facing code runs in WSL on this Windows machine (2026-11-29)
+- **Context:** The first smoke test failed. Inkling models have no Tinker tokenizer, and the SDK says to use `tml-renderers`. That package ships Linux and macOS wheels only, and it imports `torch` (>= 2.11 per its README) without declaring it.
+- **Options considered:**
+  1. Run model code in WSL2 Ubuntu, which is already installed here.
+  2. Use Tinker's OpenAI-compatible API, which needs no local renderer.
+  3. Develop entirely on Linux.
+- **Decision:** Option 1.
+  - `tml-renderers` and CPU-only `torch` are in the `tinker` extra, for non-Windows platforms only. Torch comes from the PyTorch CPU index (about 200 MB, not the multi-GB GPU build).
+  - Model runs use a WSL environment at `~/.venvs/safeact` (`UV_PROJECT_ENVIRONMENT`).
+  - Lint, tests and type checks still pass on Windows.
+- **Why:** Training (steps 5–8) needs the renderer anyway, through the cookbook, so the OpenAI-compatible route would only postpone the problem.
+- **Decided by:** Agent.
+- **Evidence / links:** the `smoke_tinker.py --dry-run` output in WSL ("prompt 18 tokens, stop=[200006]"); [BUILD-LOG](BUILD-LOG.md) step 0.

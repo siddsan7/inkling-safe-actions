@@ -8,8 +8,14 @@ license = { text = "Apache-2.0" }
 dependencies = []
 
 [project.optional-dependencies]
-# Model access. Kept out of the core install so CI never needs credentials or torch.
-tinker = ["tinker>=0.40.1"]
+# Model access. Kept out of the core install so CI never needs credentials.
+# tml-renderers ships Linux and macOS wheels only, so model runs happen in WSL on Windows.
+# It imports torch (>=2.11, per its README) without declaring it; CPU build is enough.
+tinker = [
+    "tinker>=0.40.1",
+    "tml-renderers>=0.5.0; sys_platform != 'win32'",
+    "torch>=2.11; sys_platform != 'win32'",
+]
 
 [project.scripts]
 safeact = "safeact.cli:main"
@@ -21,6 +27,14 @@ dev = [
     "ruff>=0.8",
     "pyright>=1.1.390",
 ]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["hatchling>=1.25"]

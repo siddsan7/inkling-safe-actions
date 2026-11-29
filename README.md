@@ -18,10 +18,15 @@ uv run safeact budget-status   # spend and headroom under the $100 cap
 
 Model access (only for runs, never in CI):
 
+Inkling models need `tml-renderers`, which ships Linux and macOS wheels only. On Windows, run model code inside WSL with a Linux-side environment:
+
 ```sh
+# inside WSL, from the repo folder
+export UV_PROJECT_ENVIRONMENT=$HOME/.venvs/safeact
 uv sync --extra tinker --group dev
-# set TINKER_API_KEY in your shell yourself; never commit it
-uv run python scripts/smoke_tinker.py          # free-tier model, $0
+uv run python scripts/smoke_tinker.py --dry-run   # renders the prompt; no key, no network
+export TINKER_API_KEY=...                         # set it yourself; never commit it
+uv run python scripts/smoke_tinker.py             # free-tier model, $0
 ```
 
 Any paid model needs `--paid`, and the budget guard must approve a worst-case cost projection before a request is sent.
