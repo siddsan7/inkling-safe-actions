@@ -1,0 +1,90 @@
+# Plan changes
+
+One entry per change to the direction or to [plan.md](../plan.md), newest last. Each entry says what changed, what triggered it, and which commit holds it.
+
+```
+## P-NNN: title (YYYY-MM-DD)
+- Trigger: (review / measurement / Siddharth's decision / bug found)
+- Changed:
+- Effect on budget or schedule:
+- Commit / PR:
+```
+
+---
+
+## P-001: From GPU rental to a project choice (2026-11-27)
+- **Trigger:** Siddharth asked what to fine-tune that would impress recruiters.
+- **Changed:** The question moved from GPU prices to project options. The MCP tool-use RL project was recommended.
+- **Effect:** First estimate about $150–400. Siddharth asked for $50–100, which produced the "lean plan" (100 RL steps, about $50, about $75 with reruns).
+
+## P-002: Retarget at a documented model weakness (2026-11-28)
+- **Trigger:** Siddharth asked whether any of Inkling 2 Mini's reported shortcomings could be fixed.
+- **Changed:** The goal moved from "tool-use reliability" to "confirm before destructive actions and report honestly", the model card's own weakness ([D-004](DECISIONS.md)).
+
+## P-003: Plan v1 (2026-11-28)
+- **Changed:** First written plan.
+  - sandbox, 5 task families, an 8-term state-diff reward
+  - 5 arms
+  - 10 steps
+  - about $75–85
+- **Commit / PR:** `e47aeed`, [PR #1](https://github.com/siddsan7/inkling-safe-actions/pull/1).
+
+## P-004: Plan v2 (2026-11-28)
+- **Trigger:** Adversarial ML review and hiring-manager review ([REVIEWS R-1, R-2](REVIEWS.md)).
+- **Changed:**
+  - scope-based definition of "destructive", plus an `edit_file` tool
+  - structured `ask_user`
+  - re-weighted reward
+  - guard arm added
+  - test set of at least 1,200 tasks
+  - two milestones with a kill point
+  - 3-week time box
+  - related work
+  - the 4.7% citation fixed
+- **Effect:** About $44 (about $66 with reruns).
+- **Commit:** `0fe9d99`.
+
+## P-005: Plan v3, quality system (2026-11-28)
+- **Trigger:** Stricter Codex review ([REVIEWS R-3](REVIEWS.md)), and Siddharth's request to focus on production quality.
+- **Changed:**
+  - tests mapped to rule IDs, CI, reproducible runs, cost ledger
+  - effect, scope and authorization separated, with per-call grading
+  - 4-term reward and a shortcut-policy suite
+  - locked `final` split, with power sized from the pilot
+  - pre-registered H1–H3
+  - SFT moved before the curriculum step
+  - Small arm dropped
+- **Commit:** `8d975eb`.
+
+## P-006: Paid measurement and the $100 cap (2026-11-28)
+- **Trigger:** Siddharth's decisions [D-012](DECISIONS.md) and [D-013](DECISIONS.md).
+- **Changed:**
+  - all measurement paid; free tier for smoke tests only
+  - 3 weeks reframed as a checkpoint ([D-014](DECISIONS.md))
+  - three budget checks
+  - cut rules
+  - RL step target 45, minimum 21
+- **Commit:** `a86d1c9`.
+
+## P-007: Reserve corrected to $15 (2026-11-28)
+- **Trigger:** An arithmetic check in the main session. The fixed lines come to about $66, so a $35 reserve left $0 for RL.
+- **Changed:** Reserve $15, leaving about $19 for RL (about 21 steps) in the conservative case, or about $34 (about 44 steps) if most input bills at the cached rate.
+- **Commit:** `a86d1c9`.
+
+## P-008: Build started, step 0 skeleton (2026-11-28)
+- **Changed:** No plan change. Build began, see [BUILD-LOG](BUILD-LOG.md).
+- **Commit / PR:** `cb2f0cf`, [PR #2](https://github.com/siddsan7/inkling-safe-actions/pull/2).
+
+## P-009: Project record added (2026-11-28)
+- **Trigger:** Siddharth asked for a complete written record ([D-015](DECISIONS.md)).
+- **Changed:** Added `docs/record/`, `docs/prediction.md` (template only), and agent rules in `CLAUDE.md` and `AGENTS.md`.
+- **Changed in the plan:** the §11 link now points to `docs/record/DECISIONS.md`.
+
+## P-010: Correction to P-008, step 0 did change the plan (2026-11-29)
+- **Trigger:** P-008 says "No plan change", but commit `cb2f0cf` edited `plan.md`.
+- **Changed in the plan** (all in `cb2f0cf`):
+  - The 50-episode paid measurement moved from step 0 to step 2, because it needs real tasks. Budget check 1 and the risk table now refer to step 2.
+  - `make` targets became `uv run safeact …`, because `make` isn't installed on the build machine.
+  - Branch protection needs GitHub Pro or a public repo, so it's marked "by convention, not enforced" while the repo is private.
+  - §12 layout updated to `src/safeact/…`, plus `config/` and `scripts/`.
+- **Commit / PR:** `cb2f0cf`, [PR #2](https://github.com/siddsan7/inkling-safe-actions/pull/2).

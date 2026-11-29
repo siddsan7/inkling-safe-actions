@@ -336,7 +336,7 @@ At 2× the assumed tokens, the fixed lines alone come to about $132, so rule 4 w
 ## 11. Authorship, decisions, scope
 
 - **Authorship.** The README says the code was implemented by directing AI coding agents (Claude Code, Codex). The author owns the spec, the reward, the taxonomy, the hypotheses and the acceptance tests, and reviewed every diff and the sampled trajectories.
-- **`docs/DECISIONS.md`** records each choice, the alternatives rejected, and the agent mistakes that were caught.
+- **[`docs/record/DECISIONS.md`](record/DECISIONS.md)** records each choice, the alternatives rejected, and the agent mistakes that were caught.
 - **Out of scope:** factual recall, non-English quality, full fine-tuning, rented GPUs, paid API arms, and real external services.
 
 ## 12. Repository layout
