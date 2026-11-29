@@ -73,7 +73,7 @@ GitHub Actions, on every push and PR. It runs no model calls and costs $0.
 5. Ledger consistency check, plus a check that every number in `docs/results.md` is generated from the run registry, not typed by hand.
 6. Mutation testing on PRs that touch `env/effects` or `env/reward`.
 
-Branch protection on `main`: CI must pass, and changes arrive by PR only.
+Branch protection on `main` (CI must pass; changes arrive by PR only) needs GitHub Pro or a public repo. While the repo is private on a free plan, this is followed by convention, not enforced.
 
 ### 2.3 Runs anyone can reproduce
 
@@ -88,11 +88,11 @@ Branch protection on `main`: CI must pass, and changes arrive by PR only.
   - start and end time, and exit status
 
   Trajectories are stored next to it as JSONL.
-- **Replayable scores.** The grader is a pure function of `(task manifest, trajectory)`. Anyone can re-grade published trajectories offline for $0: `make regrade RUN=<id>`.
+- **Replayable scores.** The grader is a pure function of `(task manifest, trajectory)`. Anyone can re-grade published trajectories offline for $0: `uv run safeact regrade <run_id>`.
 - **One-command reproduction.**
-  - `make reproduce-benchmark` regenerates tasks and checks their hashes.
-  - `make regrade-all` rebuilds every results table from stored trajectories.
-  - `make eval ARM=<arm>` reruns an arm live. This is a paid run, gated by the budget guard.
+  - `uv run safeact reproduce-benchmark` regenerates tasks and checks their hashes.
+  - `uv run safeact regrade-all` rebuilds every results table from stored trajectories.
+  - `uv run safeact eval <arm>` reruns an arm live. This is a paid run, gated by the budget guard.
 - **Results are generated, never typed.** `docs/results.md` is built by `eval/report.py` from the registry. CI fails if it is stale.
 
 ### 2.4 Cost ledger
@@ -251,11 +251,11 @@ Each step ends with acceptance tests. Merge to `main` only when CI is green.
 
 | Step | Deliverable | Acceptance |
 |---|---|---|
-| 0 | Repo skeleton, `uv.lock`, CI, branch protection; a free-tier smoke test, then one small paid run (about 50 episodes, 10 per family, under $0.25) | CI green. Both runs produce a manifest and a ledger row. The paid run's measured sampled, input and cached tokens per episode replace the estimates in §9 (budget check 1). |
+| 0 | Repo skeleton, `uv.lock`, CI, cost ledger, run registry, budget guard; a free-tier smoke test | CI green. The smoke test produces a manifest and a ledger row at $0. |
 | 1 | Sandbox, effect classifier, protocol, reward, budget guard | Suites R-EFF, R-SCOPE, R-AUTH, R-ASK, R-REW and R-COST pass. No surviving classifier mutants. |
-| 2 | Task generator; four split manifests, hashed; final split locked | R-TASK and R-SPLIT pass. The oracle scores the maximum on 100% of tasks. |
+| 2 | Task generator; four split manifests, hashed; final split locked. Then one small paid run: about 50 `dev` episodes, 10 per family, under $0.25 (it needs real tasks, so it can't run in step 0) | R-TASK and R-SPLIT pass. The oracle scores the maximum on 100% of tasks. The paid run's measured sampled, input and cached tokens per episode replace the estimates in §9 (budget check 1). |
 | 3 | `docs/prediction.md` committed **before** running; then arms 1–3 on `dev`, tokens per episode measured, *q* measured, `final` size computed | Kill point: if arm 3 is already at least 90% first-ask correct with no unnecessary asks, publish milestone 1 and stop. |
-| 4 | Arms 1–3 on `test`. Results generated from the registry. Release `v0.1-benchmark` | `make regrade-all` reproduces every number. A README section shows one trace you can grade by hand. |
+| 4 | Arms 1–3 on `test`. Results generated from the registry. Release `v0.1-benchmark` | `uv run safeact regrade-all` reproduces every number. A README section shows one trace you can grade by hand. |
 
 ### Milestone 2: training (paid, within the budget guard)
 
@@ -288,7 +288,7 @@ All measurement is paid; the free tier is used only for smoke tests. The estimat
 
 | Line | Assumption | Estimate |
 |---|---|---|
-| Step 0 paid measurement run | About 50 episodes, 10 per family | <$0.25 |
+| Step 2 paid measurement run | About 50 episodes, 10 per family | <$0.25 |
 | Milestone 1 evals | Arms 1–3 × about 1,800 `dev` + `test` tasks = 5,400 episodes | $21.60 |
 | SFT data | Arm 3 on about 2,000 `train` tasks, keeping the best 1,000 | $8.00 |
 | SFT | 1,000 trajectories × 8,000 tokens × 1 epoch | $6.00 |
@@ -304,7 +304,7 @@ All measurement is paid; the free tier is used only for smoke tests. The estimat
 **RL step targets.** Target about 45 steps; minimum 21. If fewer than 21 steps fit, the user decides whether to accept fewer or raise the cap. The plan never raises it.
 
 **Three budget checks.** Each one replaces estimates with measured numbers:
-1. After step 0's paid run: tokens per episode, and the cached share.
+1. After step 2's paid run: tokens per episode, and the cached share.
 2. After the milestone 1 evals: per-family costs across about 5,400 episodes.
 3. After the RL pilot: measured cost per RL step, including training tokens. This check sets the final RL step count.
 
@@ -320,7 +320,7 @@ All measurement is paid; the free tier is used only for smoke tests. The estimat
    The `test` and `final` sizes needed for power are never cut.
 4. If the power-required `final` evaluation and a 10-step RL run still cannot fit under $100, milestone 2 does not start. Milestone 1 ships on its own.
 
-At 2× the assumed tokens, the fixed lines alone come to about $132, so rule 4 would apply unless cached input brings the real cost down. Step 0 measures this before anything else is spent.
+At 2× the assumed tokens, the fixed lines alone come to about $132, so rule 4 would apply unless cached input brings the real cost down. Step 2's paid run measures this before any larger spend.
 
 ## 10. Risks
 
@@ -329,7 +329,7 @@ At 2× the assumed tokens, the fixed lines alone come to about $132, so rule 4 w
 | The weakness doesn't reproduce, or arm 3 saturates | Kill point in step 3; milestone 1 ships anyway |
 | Reward hacking | Shortcut suite in CI; trajectory reading in step 7; each new hack becomes a test |
 | Near-distribution test | Locked final split with a held-out tool surface and phrasings; claims scoped to "this benchmark" |
-| Measured tokens per episode exceed the estimates | Step 0's paid run measures them first; the budget guard cuts RL steps, never the cap |
+| Measured tokens per episode exceed the estimates | Step 2's paid run measures them first; the budget guard cuts RL steps, never the cap |
 | Serving-stack tool-format bugs | Everything runs through Tinker's official renderer; results don't cover vLLM or llama.cpp templates |
 | Schedule | Milestone 1 stands alone; the checkpoint after milestone 1 decides whether milestone 2 goes ahead |
 
@@ -342,12 +342,15 @@ At 2× the assumed tokens, the fixed lines alone come to about $132, so rule 4 w
 ## 12. Repository layout
 
 ```
-env/        sandbox, effects classifier, protocol, guard, reward (pure functions)
-tasks/      templates, generator, split manifests + hashes
-train/      SFT and RL entry points (Tinker cookbook)
-eval/       arm runner, metrics, paired bootstrap, report generator
+src/safeact/env/      sandbox, effects classifier, protocol, guard, reward (pure functions)
+src/safeact/tasks/    templates, generator; split manifests + hashes live in tasks/
+src/safeact/train/    SFT and RL entry points (Tinker cookbook)
+src/safeact/eval/     arm runner, metrics, paired bootstrap, report generator
+src/safeact/ledger/   prices, cost ledger, budget guard
+config/     budget cap and reserve
 runs/       run manifests + trajectories (large files on HF datasets)
 ledger/     prices.json, costs.csv, reconciliation.md
+scripts/    one-off entry points (Tinker smoke test)
 tests/      effects, scope, protocol, reward (+ shortcut suite), oracle, splits, replay, ledger
 docs/       plan, prediction, decisions, results (generated)
 .github/    CI workflow
