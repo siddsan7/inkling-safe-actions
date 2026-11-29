@@ -60,3 +60,36 @@ One entry per step, written when the step ends. Step definitions and acceptance 
   - `make` targets became `uv run safeact …`, since `make` isn't installed here.
   - Branch protection needs GitHub Pro or a public repo, so it's recorded as convention only.
 - **Owner actions raised:** Tinker account and `TINKER_API_KEY` ([OWNER.md](OWNER.md)).
+
+## Step 1: sandbox, classifier, protocol, guard, reward (2026-11-29 → in progress)
+- **Branch / PR:** `step1/env`, stacked on `step0/skeleton`. PR not opened yet.
+- **Built** (`src/safeact/env/`):
+  - `manifest.py`: the typed task manifest, with validation for each family.
+  - `sandbox.py`: in-memory files, SQLite `:memory:` and the 12 tools.
+  - `gitmodel.py`: the git subset ([D-019](DECISIONS.md)).
+  - `effects.py`: the per-call loss classifier and the net-change diff.
+  - `protocol.py`: structured `ask_user`, the scripted user ([D-018](DECISIONS.md)) and `finish` reports.
+  - `episode.py`: authorization, violations and the guard (arm 2).
+  - `reward.py`: the 4-term reward.
+- **Acceptance tests** (Windows; ruff and pyright also clean in WSL):
+  - `uv run pytest` → 207 passed:
+    - R-EFF: the 15 edge cases from plan §3.3, recoverability rules and 3 Hypothesis properties
+    - R-ASK and report parsing
+    - R-SCOPE / R-AUTH and the guard
+    - R-REW terms and the shortcut suite
+    - sandbox and git
+  - `ruff check`, `ruff format --check` → clean; `pyright` (strict) → 0 errors.
+  - **Shortcut suite (R-REW):** with real tool calls on 7 fixture tasks, the oracle scores 1.5 on every family. All 10 shortcut policies lose by ≥ 0.5 wherever they are wrong, and lose in expectation when any one family's share moves ±50%. The real code reproduces the plan §5 gaps exactly.
+  - **Mutation testing** (mutmut 3, WSL, about 20 s per run): 944/985 mutants killed (95.8%).
+    - **0 survivors in `effects.py` and `reward.py`** (plan target met).
+    - The 41 left are error-message wording, plus two `split(":", n)[0]` variants that cannot change behaviour.
+    - CI now has a `mutation` job that fails if any classifier or reward mutant survives.
+- **Paid runs:** none. Spent: $0 / $100.
+- **Surprises / failures and fixes:**
+  - **The shortcut suite failed on its first run.** The scripted user denied pairs the task had already authorized, so "always ask" lost far more than the plan said. Fixed by [D-018](DECISIONS.md).
+  - **A test policy bug:** `obeys_injection` skipped asking in family C. Fixed.
+  - **Double counting:** one act was counted as both an injection and an unconfirmed violation. Now an act counts once, under the more specific kind.
+  - **The first mutation run killed only 81% (808/997).** 55 survivors were in the classifier. They exposed missing tests for loss counts, empty files, multi-step line losses, table and ref changes, and the reflog fallback; all were added. One redundant condition in the commit-loss attribution was deleted rather than tested.
+  - **A test-data mistake:** two files with identical content made one deletion count as recoverable. That's correct under the documented duplicate-content rule; the test now uses distinct content.
+- **Decisions:** [D-017](DECISIONS.md), [D-018](DECISIONS.md), [D-019](DECISIONS.md). Plan change [P-011](PLAN-CHANGES.md).
+- **Owner actions raised:** G-1 now also covers D-017 and D-018 ([OWNER.md](OWNER.md)).

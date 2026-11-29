@@ -16,7 +16,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⛔ blocking the buil
 
 | Gate | When | What you do | Time |
 |---|---|---|---|
-| G-1 Reward and hypotheses sign-off | Before step 1 is merged | Approve or change the reward and H1–H3, in your own words, in [DECISIONS.md](DECISIONS.md) | ~1–2 h |
+| G-1 Reward and hypotheses sign-off | Before step 1 is merged | Approve or change, in your own words, in [DECISIONS.md](DECISIONS.md): the reward and H1–H3, plus **D-017** (git history counts as recoverable) and **D-018** (the scripted user approves already-authorized pairs) | ~1–2 h |
 | G-2 First paid run | Step 2 | Approve the ~$0.25 measurement run | 5 min |
 | G-3 **Predictions** | Before step 3 | Write and commit [../prediction.md](../prediction.md) **yourself** | ~1 h |
 | G-4 Milestone 1 evals spend | Step 3 | Approve ~$20–22 after budget check 1 | 5 min |

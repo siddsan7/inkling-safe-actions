@@ -10,3 +10,5 @@ build/
 .env
 # Trajectories are large; manifests are committed, trajectories go to an HF dataset.
 runs/*/trajectories.jsonl
+mutants/
+mutmut.log

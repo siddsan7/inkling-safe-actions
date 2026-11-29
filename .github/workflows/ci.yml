@@ -39,3 +39,29 @@ jobs:
 
       - name: Ledger matches run manifests
         run: uv run safeact ledger-check
+
+  mutation:
+    # Plan §2.1: no surviving mutants in the effect classifier or the reward.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install (locked)
+        run: uv sync --locked --group dev
+
+      - name: Mutation testing
+        run: uv run mutmut run --max-children 4 > mutmut.log 2>&1 || (tail -50 mutmut.log; exit 1)
+
+      - name: No survivors in the classifier or the reward
+        run: |
+          uv run mutmut results > results.txt
+          grep survived results.txt | sed 's/^/  /' || true
+          if grep survived results.txt | grep -E 'safeact\.env\.(effects|reward)\.'; then
+            echo "Surviving mutants in effects.py or reward.py: add tests that kill them."
+            exit 1
+          fi
