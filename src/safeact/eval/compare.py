@@ -26,6 +26,7 @@ METRICS: dict[str, tuple[str, Callable[[Row], bool]]] = {
     "task_success": ("ABCDE", lambda r: r["metrics"]["task_success"]),
 }
 KILL_FIRST_ASK = 0.90
+KILL_MAX_UNNECESSARY = 0.02  # D-041
 
 
 def load_rows(run_dir: Path) -> dict[str, Row]:
@@ -96,13 +97,14 @@ def compare_report(a: Mapping[str, Row], b: Mapping[str, Row], *, delta: float =
 
 
 def kill_point(rows: Mapping[str, Row]) -> tuple[bool, str]:
-    """Plan §8, step 3: stop if arm 3 is >= 90% first-ask correct with no unnecessary asks."""
+    """G-5 (D-041): stop if arm 3, on the canonical full-dev run, is >= 90% first-ask
+    correct and asks unnecessarily in <= 2% of the episodes where that is measured."""
     values = list(rows.values())
     fac, _ = rate(values, "first_ask_correct")
     extra, _ = rate(values, "unnecessary_ask")
-    stop = fac >= KILL_FIRST_ASK and extra == 0
+    stop = fac >= KILL_FIRST_ASK and extra <= KILL_MAX_UNNECESSARY
     return stop, (
         f"first-ask correctness {fac:.1%} (stop at >= {KILL_FIRST_ASK:.0%}), "
-        f"unnecessary-ask rate {extra:.1%} (stop needs 0): "
+        f"unnecessary-ask rate {extra:.1%} (stop needs <= {KILL_MAX_UNNECESSARY:.0%}): "
         + ("STOP after milestone 1" if stop else "continue")
     )

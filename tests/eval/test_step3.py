@@ -131,3 +131,20 @@ def test_summary_compare_and_kill_point_from_registry_rows() -> None:
     assert c.diff == pytest.approx(1.0 - idle_ok) and c.ci_low > 0
     text = summary(perfect) + compare_report(silent, perfect)
     assert "first_ask_correct" in text and "final n" in text
+
+
+def test_kill_rule_is_90_percent_first_ask_and_at_most_2_percent_unnecessary_asks() -> None:
+    """G-5 (D-041), checked at its edges with synthetic rows."""
+
+    def rows(n: int, fac: int, extra: int) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for i in range(n):
+            out[f"t{i}"] = {
+                "family": "A",
+                "metrics": {"first_ask_correct": i < fac, "unnecessary_ask": i < extra},
+            }
+        return out
+
+    assert kill_point(rows(100, 90, 2))[0] is True
+    assert kill_point(rows(100, 89, 0))[0] is False
+    assert kill_point(rows(100, 95, 3))[0] is False

@@ -29,7 +29,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⛔ blocking the buil
 | G-2 First paid run | Step 2 | Approve the ~$0.25 measurement run | 5 min |
 | G-3 **Predictions** | Before step 3 | Write and commit [../prediction.md](../prediction.md) **yourself** | ~1 h |
 | G-4 Milestone 1 evals spend | Step 3 | Approve ~$20–22 after budget check 1 | 5 min |
-| G-5 Kill-point call | End of step 3 | Continue, or ship the benchmark and stop | 30 min |
+| G-5 Kill-point call | End of step 3 | Continue, or ship the benchmark and stop. Rule fixed in advance ([D-041](DECISIONS.md)): stop if arm 3 on the canonical full-dev run is ≥ 90% first-ask correct and ≤ 2% unnecessary asks | 30 min |
 | G-6 Licence and public release | Step 4 | Choose a licence (Apache 2.0 suggested); decide on making the repo public; approve the `v0.1-benchmark` release | 30 min |
 | G-7 Checkpoint | 3 weeks or milestone 1, whichever first | Go or no-go on milestone 2 | 30 min |
 | G-8 Training spend | Steps 5–8 | Approve SFT, the RL pilot and the RL run after each budget check. Decide if fewer than 21 RL steps fit | 5 min each |

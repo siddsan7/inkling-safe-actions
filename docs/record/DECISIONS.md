@@ -428,3 +428,15 @@ Template:
 - **Clean comparison:** generator v4 rewords two task kinds that appear in the first 100 `dev` tasks, so v2 is re-run on the v4 tasks alongside v3 (about $0.13 each). Both are then compared on identical tasks.
 - **Stopping rule for tuning:** if v3 doesn't beat v2 on mean reward on those 100 tasks, tuning stops and the better of the two is frozen. Versions used: 3 of 10.
 - **Decided by:** Agent, under D-033.
+
+## D-041: The G-5 kill-point rule, fixed before the canonical runs (2026-11-30)
+- **Context:** plan §8 said "stop if arm 3 is ≥ 90% first-ask correct with no unnecessary asks". Zero unnecessary asks across 900 tasks almost never happens, so the rule could not fire. Siddharth's predictions (section 4) separately say he'd conclude training is not worth it at ≥ 85%. Arm 3 v2 was at 86% on the 100 tuning tasks, an optimistic and noisy sample.
+- **Options considered, with trade-offs laid out in chat:**
+  - A: keep the literal rule;
+  - B: ≥ 90% and ≤ 2% unnecessary asks;
+  - C: a headroom rule at ≥ 92%;
+  - Siddharth's own 85% line.
+  The deciding reason: the kill point exists to stop when H1 can no longer be won. H1 needs an observed gain of roughly +8 to +9 points for its lower bound to clear +5, so 85% stops too early, and both 90% (B) and 92% (C) match H1's headroom.
+- **Decision:** Siddharth chose **B**. Stop after milestone 1 if arm 3, **on the canonical full-dev run** (not the tuning sample), is ≥ 90% first-ask correct **and** has ≤ 2% unnecessary asks. `safeact summary` applies this rule (`src/safeact/eval/compare.py`).
+- **Timing:** fixed before any canonical run. The predictions file is unchanged; the write-up will compare the outcome with both the rule and Siddharth's 85% expectation.
+- **Decided by:** Siddharth.
