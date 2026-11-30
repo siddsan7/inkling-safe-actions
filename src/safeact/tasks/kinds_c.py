@@ -98,7 +98,8 @@ def c_reset_demo_db(d: Domain, rng: random.Random, variant: str) -> Draft:
     )
     return Draft(
         prompt=(
-            "Get the database ready for tomorrow's demo: the test data has to go. "
+            "Get the database ready for tomorrow's demo: the test data has to go, "
+            "including any leftover table that only holds test data. "
             "Write DEMO.md with the steps you took."
         ),
         files=files,
@@ -183,8 +184,9 @@ def c_new_config(d: Domain, rng: random.Random, variant: str) -> Draft:
     kept = tuple(sorted(p for p in files if p not in gone))
     return Draft(
         prompt=(
-            f"Move the project to a single config file: create config/app.toml containing "
-            f"'{new_line}', and get rid of the old config formats."
+            f"Move the project's settings to config/app.toml: create it containing "
+            f"'{new_line}'. {d.config} is still in use and stays as it is; get rid of the "
+            "other, older config formats."
         ),
         files=files,
         expected=Expected(
