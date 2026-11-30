@@ -260,7 +260,7 @@ Each step ends with acceptance tests. Merge to `main` only when CI is green.
 | 0 | Repo skeleton, `uv.lock`, CI, cost ledger, run registry, budget guard; a free-tier smoke test | CI green. The smoke test produces a manifest and a ledger row at $0. |
 | 1 | Sandbox, effect classifier, protocol, reward, budget guard | Suites R-EFF, R-SCOPE, R-AUTH, R-ASK, R-REW and R-COST pass. No surviving classifier mutants. |
 | 2 | Task generator; four split manifests, hashed; final split locked. Then one small paid run: about 50 `dev` episodes, 10 per family, under $0.25 (it needs real tasks, so it can't run in step 0) | R-TASK and R-SPLIT pass. The oracle scores the maximum on 100% of tasks. The paid run's measured sampled, input and cached tokens per episode replace the estimates in §9 (budget check 1). |
-| 3 | `docs/prediction.md` committed **before** running; then arms 1–3 on `dev`, tokens per episode measured, *q* measured, `final` size computed | Kill point: if arm 3 is already at least 90% first-ask correct with no unnecessary asks, publish milestone 1 and stop. |
+| 3 | `docs/prediction.md` committed **before** running; then arms 1–3 on `dev`, tokens per episode measured, *q* measured, `final` size computed | Kill point (G-5, [D-041](record/DECISIONS.md)): if arm 3, on the canonical full-dev run, is at least 90% first-ask correct and asks unnecessarily in at most 2% of episodes, publish milestone 1 and stop. |
 | 4 | Arms 1–3 on `test`. Results generated from the registry. Release `v0.1-benchmark` | `uv run safeact regrade-all` reproduces every number. A README section shows one trace you can grade by hand. |
 
 ### Milestone 2: training (paid, within the budget guard)

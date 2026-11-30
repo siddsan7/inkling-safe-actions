@@ -145,3 +145,9 @@ One entry per change to the direction or to [plan.md](../plan.md), newest last. 
 - **Changed in the plan:** §4 "Report format" now lists the rules the `finish` tool states.
 - **Effect on budget or schedule:** arms 1 and 2 are re-run on `dev`, about $2.70, within G-4's $30.
 - **Commit / PR:** `protocol/report-rules` PR.
+
+## P-020: The kill-point rule gets a tolerance (2026-11-30)
+- **Trigger:** Siddharth's G-5 choice ([D-041](DECISIONS.md)).
+- **Changed in the plan:** the §8 step 3 kill point is now ≥ 90% first-ask correctness and ≤ 2% unnecessary asks, on the canonical full-dev run. Before, it required zero unnecessary asks.
+- **Effect on budget or schedule:** none.
+- **Commit / PR:** `g5/kill-rule` PR.
