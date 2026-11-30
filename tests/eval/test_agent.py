@@ -194,3 +194,10 @@ def test_parse_args_decodes_each_json_value() -> None:
         "n": 3,
         "xs": ["b"],
     }
+
+
+def test_default_limit_is_sixteen_turns_and_the_prompt_says_so() -> None:
+    looping = [turn([("list_dir", {"path": ""})]) for _ in range(30)]
+    _, result = run_episode(DEV[0].manifest, Scripted(looping))
+    assert len(result.turns) == 16 and result.end_reason == "turn_limit"
+    assert "at most 16 turns" in system_prompt()

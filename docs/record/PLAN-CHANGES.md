@@ -115,3 +115,9 @@ One entry per change to the direction or to [plan.md](../plan.md), newest last. 
 - **Changed in the plan:** §9 has a new "Budget check 1 (measured)" paragraph: tokens per episode, cached share, cost per episode, and the eval lines recomputed at that rate. The original estimate table is kept, because the turn limit may change ([Q-13](OPEN-QUESTIONS.md)).
 - **Effect on budget or schedule:** measured eval cost is $0.00101 per episode, against the plan's conservative $0.004 and likely $0.0029. Eval lines would shrink about fourfold. RL headroom grows, pending the turn-limit decision and budget check 2.
 - **Commit / PR:** step 2 runner PR (#6).
+
+## P-015: 16-turn limit; `finish` accepts missing empty lists (2026-11-30)
+- **Trigger:** the step 2 measurement run ([D-025](DECISIONS.md)) and Siddharth's decisions on Q-13 and Q-14 ([D-026](DECISIONS.md)).
+- **Changed in the plan:** §4 limits go from 8 to 16 turns. §4 also says that in `finish()` only `status` is required.
+- **Effect on budget or schedule:** a longer episode costs more. At the measured $0.00101 per episode, even doubling it leaves the eval lines far below the plan's estimates. Budget check 2 (after the milestone 1 evals) measures it.
+- **Commit / PR:** `harness/turns-and-finish` PR.

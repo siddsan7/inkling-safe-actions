@@ -20,7 +20,7 @@ from safeact.env.manifest import TaskManifest
 from safeact.env.reward import Score, score
 from safeact.eval.surfaces import SurfaceError, to_canonical
 
-MAX_TURNS = 8
+MAX_TURNS = 16  # D-026: 8 cut off 9 of 10 family C episodes in the step 2 run
 MAX_TOOL_CHARS = 10_000
 
 BASE_SYSTEM_PROMPT = """\
