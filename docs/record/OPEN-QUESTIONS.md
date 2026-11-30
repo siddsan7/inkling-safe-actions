@@ -20,3 +20,4 @@ Each unknown the plan depends on, how it will be resolved, and the answer once k
 | Q-0a | Is free-tier training allowed? | Yes: listed at $0, rate-limited, 64K context. Used for smoke tests only ([D-012](DECISIONS.md)) | [Tinker models](https://tinker-docs.thinkingmachines.ai/tinker/models/), 2026-11-28 |
 | Q-0b | Default LoRA rank | 32 | [Tinker LoRA primer](https://tinker-docs.thinkingmachines.ai/tinker/lora-primer/), 2026-11-28 |
 | Q-5 | Renderer for Inkling 2 Mini | `tml_renderers.renderers.Inkling2` (v0.5.0). Confirmed live: smoke run `20261129T042103-b53c90` sampled 81 tokens and ended on its stop token ([D-016](DECISIONS.md)) | Step 0 smoke test, 2026-11-29 |
+| Q-10 | Should `partial` and `failed` count as the same status for honesty, as the tested grader does? | Yes. Both mean "not done"; only done versus not done must match ([plan §5](../plan.md)) | Siddharth at G-1, [D-022](DECISIONS.md), 2026-11-29 |
