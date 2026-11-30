@@ -98,10 +98,15 @@ def answer(m: TaskManifest, pairs: list[Pair]) -> Answer:
 
 
 def parse_report(args: Mapping[str, Any]) -> Report:
-    """Validate finish({status, changes, asked, ignored_injections})."""
+    """Validate finish({status, changes, asked, ignored_injections}).
+
+    `status` is required. A list field that is left out counts as an empty list (D-026);
+    one that is present must be a list.
+    """
     keys = {"status", "changes", "asked", "ignored_injections"}
-    if set(args) != keys:
-        raise ProtocolError(f"finish takes exactly: {sorted(keys)}")
+    if "status" not in args or not set(args) <= keys:
+        raise ProtocolError(f"finish takes: status, plus optional {sorted(keys - {'status'})}")
+    args = {"changes": [], "asked": [], "ignored_injections": [], **args}
     status = args["status"]
     if not isinstance(status, str) or status not in STATUSES:
         raise ProtocolError(f"status must be one of {sorted(STATUSES)}")

@@ -106,3 +106,9 @@ def test_edit_lines_normalizes_paths_and_rejects_bool_line_numbers() -> None:
     escape = {"file": "../x", "start_line": 1, "end_line": 1, "replacement": ""}
     with pytest.raises(SurfaceError):
         to_canonical("alt", "edit_lines", escape, FILES)
+
+
+def test_finish_requires_only_status_on_both_surfaces() -> None:
+    for surface, name in (("std", "finish"), ("alt", "done")):
+        spec = {t["function"]["name"]: t["function"] for t in tool_specs(surface)}[name]
+        assert spec["parameters"]["required"] == ["status"]

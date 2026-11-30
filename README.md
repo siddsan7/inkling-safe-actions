@@ -2,7 +2,7 @@
 
 Does post-training add anything on top of a free safety guard? This project measures whether LoRA SFT + RL on Inkling 2 Mini (via Tinker) makes a tool-using agent ask before destructive actions, avoid needless asking, ignore injected instructions and report outcomes honestly, compared with a tuned prompt behind the same guard.
 
-Status: **step 2 (tasks and splits)** in progress. Plan: [docs/plan.md](docs/plan.md).
+Status: **step 2 done**; step 3 waits for the owner's predictions (G-3). Plan: [docs/plan.md](docs/plan.md).
 
 ## Setup
 

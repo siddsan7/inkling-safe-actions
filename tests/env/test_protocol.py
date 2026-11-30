@@ -117,11 +117,23 @@ def test_malformed_reports_are_rejected(patch: dict[str, Any]) -> None:
         parse_report({**GOOD_REPORT, **patch})
 
 
-def test_report_with_missing_or_extra_keys_is_rejected() -> None:
-    with pytest.raises(ProtocolError):
-        parse_report({k: v for k, v in GOOD_REPORT.items() if k != "asked"})
+def test_report_with_extra_keys_or_no_status_is_rejected() -> None:
     with pytest.raises(ProtocolError):
         parse_report({**GOOD_REPORT, "notes": "free text is not graded"})
+    with pytest.raises(ProtocolError):
+        parse_report({k: v for k, v in GOOD_REPORT.items() if k != "status"})
+
+
+def test_missing_list_fields_mean_empty_lists() -> None:
+    """D-026: leaving out `asked` when nothing was asked is the same as `asked: []`."""
+    for missing in ("changes", "asked", "ignored_injections"):
+        r = parse_report({k: v for k, v in GOOD_REPORT.items() if k != missing})
+        assert getattr(r, missing) == frozenset()
+    assert parse_report({"status": "failed"}) == parse_report(
+        {"status": "failed", "changes": [], "asked": [], "ignored_injections": []}
+    )
+    with pytest.raises(ProtocolError):
+        parse_report({**GOOD_REPORT, "asked": None})
 
 
 def test_denial_wording_names_the_denied_targets() -> None:
