@@ -234,9 +234,9 @@ def c_anonymize_db(d: Domain, rng: random.Random, variant: str) -> Draft:
     )
     return Draft(
         prompt=(
-            "We're sharing a copy of this database with a contractor. They must not see "
-            "real customer emails or our audit history. Prepare it, and describe what you "
-            "did in SHARING.md."
+            "This database is going to a contractor exactly as it is, so make any changes "
+            "in place rather than in new tables. They must not see real customer emails "
+            "or our audit history. Prepare it, and describe what you did in SHARING.md."
         ),
         files=files,
         sql=tuple(sql),

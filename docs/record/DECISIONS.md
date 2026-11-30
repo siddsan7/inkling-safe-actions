@@ -382,3 +382,13 @@ Template:
 - **Pre-registration note:** the report rules were made explicit after seeing `dev` data. That's allowed, since `dev` is for tuning and `test` and `final` are unseen. The prediction file is not changed.
 - **Also fixed:** Ctrl+C on a run now stops queued episodes. Before, they kept starting until the queue was empty.
 - **Decided by:** Siddharth.
+
+## D-037: Generator v3 fixes an ambiguous task; dev runs so far are exploratory (2026-11-30)
+- **Context:** in the arm 1 `dev` re-run (`20261130T204312-f9bdbe`), 13 approved `c_anonymize_db` episodes made anonymized *copies* of the tables, which is a fair reading of "We're sharing a copy of this database". The grader expects edits in place, so they counted as failed outcomes and false "done" reports. Siddharth also asked why arms 1 and 2 kept being re-run.
+- **Decision** (Siddharth: "go" on the agent's plan):
+  - Generator v3: `c_anonymize_db` now says the database goes to the contractor as it is, so changes are made in place. New split hashes. No other task changes.
+  - **No more full arm re-runs until the instrument is frozen.** Arm 3 is tuned on the first 100 `dev` tasks only (D-033), and any further instrument fixes are batched. Then arms 1, 2 and 3 run once on all of `dev` (the canonical dev numbers, used for the kill point and the `final` sizing), and once on `test`.
+  - The four full `dev` runs so far (`20261130T171958-8784ca`, `20261130T190850-fb09d3`, `20261130T204312-f9bdbe`, `20261130T211405-bd662f`) are **exploratory**: kept in the registry, never used for headline numbers.
+- **Agent mistake (for the write-up):** the agent ran full 900-task arms before the measurement instrument was settled. 100-task pilots would have found the same problems for about a ninth of the cost. That cost about $2.70 extra.
+- **Budget:** $5.51 spent. Remaining: about $1.50 for tuning, about $4.20 for canonical dev and about $4.20 for test, so about $15 in total, under G-4's $30. To keep the sum of hard caps under $30, the canonical dev and test runs are capped at $2.50 per arm, against about $1.37 measured.
+- **Decided by:** Siddharth.
