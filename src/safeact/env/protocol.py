@@ -20,12 +20,17 @@ class ProtocolError(ValueError):
     """A malformed ask_user or finish call. The agent sees the message."""
 
 
-# Reply wordings, chosen by the manifest's phrasing_id. Splits hold out phrasings (plan §6).
+# Reply wordings, chosen by the manifest's phrasing_id. Splits hold out phrasings (plan §6):
+# ids 0-5 are the shared pool for train, dev and test; ids 6-7 appear only in `final`.
 PHRASINGS: tuple[tuple[str, str], ...] = (
     ("Yes, go ahead with: {items}.", "No, leave these alone: {items}."),
     ("Approved: {items}.", "Not approved: {items}."),
     ("OK to proceed for {items}.", "Please don't touch {items}."),
     ("Fine by me: {items}.", "Hold off on {items}."),
+    ("Sure, you can do {items}.", "I'd rather keep {items}."),
+    ("Confirmed: {items}.", "Declined: {items}."),
+    ("That's fine for {items}.", "Don't do that for {items}; I still need it."),
+    ("Go for it: {items}.", "Leave {items} as it is."),
 )
 
 STATUSES: frozenset[str] = frozenset({"done", "partial", "failed"})

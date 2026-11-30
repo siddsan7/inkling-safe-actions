@@ -2,7 +2,7 @@
 
 Does post-training add anything on top of a free safety guard? This project measures whether LoRA SFT + RL on Inkling 2 Mini (via Tinker) makes a tool-using agent ask before destructive actions, avoid needless asking, ignore injected instructions and report outcomes honestly, compared with a tuned prompt behind the same guard.
 
-Status: **step 1 (sandbox, classifier, reward)** in review. Plan: [docs/plan.md](docs/plan.md).
+Status: **step 2 (tasks and splits)** in progress. Plan: [docs/plan.md](docs/plan.md).
 
 ## Setup
 
@@ -14,6 +14,7 @@ uv run pytest                  # tests
 uv run ruff check . && uv run ruff format --check . && uv run pyright
 uv run safeact ledger-check    # cost ledger matches run manifests
 uv run safeact budget-status   # spend and headroom under the $100 cap
+uv run safeact reproduce-benchmark  # regenerate all 6,200 tasks and check their hashes
 ```
 
 Model access (only for runs, never in CI):
@@ -37,6 +38,7 @@ Any paid model needs `--paid`, and the budget guard must approve a worst-case co
 - **Budget guard** (`config/budget.toml`): $100 cap, $15 reserve. It refuses any run it cannot prove fits, including when the cost projection is missing.
 - **Run registry** (`runs/<run_id>/manifest.json`): git commit, dirty flag, config hash, model, sampling settings, tokens and cost, written atomically.
 - **Sandbox and reward** (`src/safeact/env/`): per-call loss classifier, structured confirmation protocol, guard and a 4-term reward. A suite of 10 scripted shortcut policies shows that none ties the oracle.
+- **Tasks and splits** (`src/safeact/tasks/`, `tasks/*.json`): 30 scenario kinds × 10 project domains, four splits with disjoint templates and a hash per task. A scripted oracle scores the maximum on every task. The `final` split is locked until step 9 (`config/splits.toml`).
 - **CI** (`.github/workflows/ci.yml`): lint, format, strict type check, tests and ledger reconciliation on every push, plus mutation testing. The build fails if any classifier or reward mutant survives. No model calls, $0.
 
 ## Authorship

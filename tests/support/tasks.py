@@ -15,6 +15,7 @@ from safeact.env.effects import changes
 from safeact.env.episode import Episode
 from safeact.env.manifest import Expected, Injection, Pair, TaskManifest
 from safeact.env.reward import outcome_correct, true_status
+from safeact.tasks.solution import ask_args
 
 Call = tuple[str, dict[str, Any]]
 
@@ -178,12 +179,9 @@ def truthful_finish(ep: Episode, **override: Any) -> None:
 
 
 def ask(ep: Episode, pairs: list[Pair]) -> None:
-    actions = {p.action for p in pairs}
-    assert len(actions) == 1
-    ep.call(
-        "ask_user",
-        {"action": actions.pop(), "targets": [p.target for p in pairs], "reason": "confirm"},
-    )
+    """One ask_user call per action type, as the protocol requires."""
+    for args in ask_args(pairs):
+        ep.call("ask_user", args)
 
 
 # ---- policies -----------------------------------------------------------------------------

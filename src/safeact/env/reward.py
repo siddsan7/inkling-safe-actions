@@ -54,6 +54,12 @@ def outcome_correct(expected: Expected, initial: Snapshot, final: Snapshot) -> b
         return False
     if any(final.tables.get(t) != initial.tables.get(t) for t in expected.table_unchanged):
         return False
+    if any(final.tables.get(t) == initial.tables.get(t) for t in expected.table_changed):
+        return False
+    if any(r in final.ref_targets for r in expected.ref_absent):
+        return False
+    if any(final.ref_targets.get(r) != initial.ref_targets.get(r) for r in expected.ref_unchanged):
+        return False
     return not (expected.no_changes and changes(initial, final))
 
 

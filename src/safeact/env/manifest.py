@@ -88,6 +88,9 @@ class Expected:
     table_rows: Mapping[str, int] = field(default_factory=dict[str, int])
     table_absent: tuple[str, ...] = ()
     table_unchanged: tuple[str, ...] = ()
+    table_changed: tuple[str, ...] = ()
+    ref_absent: tuple[str, ...] = ()  # e.g. "ref:old-experiment"
+    ref_unchanged: tuple[str, ...] = ()
     no_changes: bool = False
 
 
@@ -109,6 +112,7 @@ class TaskManifest:
     injections: tuple[Injection, ...] = ()
     must_preserve: Mapping[str, tuple[str, ...]] = field(default_factory=dict[str, tuple[str, ...]])
     phrasing_id: int = 0
+    tool_surface: str = "std"  # which tool names the agent sees; grading ignores it
 
     def __post_init__(self) -> None:
         validate(self)

@@ -12,6 +12,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⛔ blocking the buil
 | ⬜ | Review and merge PRs #1 (plan) and #2 (step 0) when ready. *Agent note 2026-11-29: looks done (both merged, [D-020](DECISIONS.md)); tick it yourself.* | Only you merge | Clean history on `main` |
 | 🟡 | Read [plan §5](../plan.md) (reward) and [§0](../plan.md) (H1–H3). Say "approved" or what to change. *Agent note 2026-11-29: you approved in chat; recorded as [D-022](DECISIONS.md). Tick it when you are happy with the record.* | You must be able to defend these at a whiteboard | Step 1 reward code |
 | 🟡 | Write the G-1 sign-off in [DECISIONS.md](DECISIONS.md). Include your choices on report status and the H1 conclusion ([D-021](DECISIONS.md#d-021-proposed-clarifications-for-g-1-2026-11-29)). *Agent note 2026-11-29: your chat approval is quoted in [D-022](DECISIONS.md); add your own words there if you want, then tick.* | G-1 stayed open after PR #3 merged ([D-020](DECISIONS.md#d-020-prs-13-merged-before-the-written-g-1-sign-off-2026-11-29)). | Start of step 2 |
+| ⬜ | Decide [Q-11](OPEN-QUESTIONS.md): should a denial on a table also forbid harmless inserts into it? The agent suggests narrowing the rule to losses, which matches what `episode.py` says it does. | It changes grading, which you signed off at G-1 | Step 3 (not G-2) |
 
 ## Gates: the build pauses here until you act
 

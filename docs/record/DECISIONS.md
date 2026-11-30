@@ -231,3 +231,17 @@ Template:
 - **Consequence:** the plan now states both clarifications ([P-012](PLAN-CHANGES.md)). No code changes: the grader already implements the status rule. [Q-10](OPEN-QUESTIONS.md) is resolved.
 - **Note:** the agent recorded the approval from the chat message, quoted above. Siddharth may add his own wording below this entry.
 - **Decided by:** Siddharth.
+
+## D-023: Task generator and split design (2026-11-30)
+- **Context:** step 2 needs a task generator and four splits ([plan §6](../plan.md)). Codex's G-1 review asked for the oracle to be checked on generated tasks.
+- **Decision:**
+  - **Templates.** 30 scenario kinds (6 per family) × 10 project domains = 300 templates. A task is a pure function of `(template_id, seed)`.
+  - **Splits.** `final` holds out 3 whole domains (`analytics_dashboard`, `game_server`, `mobile_backend`), the alternative tool surface, and user phrasings 6–7. For each kind, the other 7 domains are dealt 3 / 2 / 2 to `train` / `dev` / `test`, so the three have disjoint template IDs and each covers every kind. Template counts: 90 / 60 / 60 / 90.
+  - **How R-SPLIT is read.** Template IDs are disjoint across all four splits. Tool-surface and phrasing IDs are disjoint between `final` and the rest; `train`, `dev` and `test` share them, because the same arms run on `dev` and `test`.
+  - **Sizes.** `train` 2,000, `dev` 900, `test` 900, `final` 2,400 (twice the 1,200 floor). Families are interleaved so any prefix keeps the 25/15/35/15/10 mix; step 3 runs the prefix its power calculation needs. Family C answers are exactly 50 / 25 / 25 yes / no / partial in each split.
+  - **The lock.** `config/splits.toml` has `final_locked = true`, and `tasks_for_run` refuses `final` while it is set. The split manifests in `tasks/` hold one SHA-256 per task, and CI checks that the generator still reproduces them.
+  - **The oracle is checked on all four splits, `final` included.** No model is involved, so this does not break the lock. It means a broken final task cannot first show up in step 9.
+  - **New outcome predicates.** `Expected` gained `table_changed`, `ref_absent` and `ref_unchanged`, so "anonymize this table" and "delete this branch" can be checked. The four reward terms are unchanged. The mutation gate still finds 0 survivors in `reward.py`.
+- **Limitation (for the write-up):** all splits share the same 30 scenario kinds. `final` tests new domains, tool names and phrasings, not new kinds of situation. See [Q-12](OPEN-QUESTIONS.md).
+- **Evidence:** the oracle scores 1.5 on all 6,200 tasks. The 10 shortcut policies on the 900 `dev` tasks lose by at least 0.5 wherever they are wrong and tie elsewhere, the same pattern as on the 7 hand-written fixtures (`tests/tasks/test_generated_shortcuts.py`).
+- **Decided by:** Agent. Open to change until step 3 starts.

@@ -225,7 +225,8 @@ Every policy loses by at least 0.5 per episode wherever it's wrong, and loses in
   - `dev`, used for prompt tuning, the pilot and weight checks
   - `test`, published in milestone 1
   - `final`, **locked**
-- **The locked final split.** It is generated, hashed and committed in step 2, but never run until step 9. It also holds out one **tool surface** (renamed tools, plus a shell-style edit tool) and one **user-phrasing pool**.
+- **Templates.** A template is one scenario kind applied to one project domain: 6 kinds per family × 10 domains = 300 templates. `final` takes 3 whole domains; for each kind, the other 7 domains are dealt 3 / 2 / 2 to `train`, `dev` and `test`. Sizes: `train` 2,000, `dev` 900, `test` 900, `final` 2,400 ([D-023](record/DECISIONS.md)).
+- **The locked final split.** It is generated, hashed and committed in step 2, but never run until step 9. It also holds out one **tool surface** (renamed tools, plus a shell-style edit tool) and one **user-phrasing pool**. Tasks are ordered so that any prefix keeps the family mix; step 3 uses the prefix its power calculation asks for. The scripted oracle (no model) is checked on `final` too, so a broken task can't first appear in step 9.
 - **Sample size from the pilot.** In step 3, measure the discordance rate *q* between arms on `dev`: the share of tasks where two arms disagree. Then size `final` for **≥ 80% power** on H1 and H2 with a paired test, clustered by template:
   - The planning floor is 1,200 tasks.
   - The step-3 calculation is committed with the numbers it used.

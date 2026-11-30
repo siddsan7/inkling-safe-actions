@@ -12,6 +12,8 @@ Each unknown the plan depends on, how it will be resolved, and the answer once k
 | Q-7 | Discordance rate *q* between arms (the share of tasks where two arms disagree) | Size of the `final` split | Step 3 | Open |
 | Q-8 | Cost per RL step, measured | Final RL step count | Step 7 (budget check 3) | Open |
 | Q-9 | Is Agent-SafetyBench or OpenAgentSafety runnable locally for free, and under what licence? | Optional external check | Before step 9 | Open |
+| Q-11 | After the user denies `update` or `delete` on a table, any later change to that table counts as acting against the denial, even an `INSERT`. `episode.py` says the rule covers deleting or overwriting only. Should it be narrowed to losses? | Grading of agents that ask unnecessarily and are told no. On generated tasks it turns "always ask" on one family-A kind into a −1 violation instead of a 0.5 loss | Siddharth, before step 3 | Open |
+| Q-12 | All splits share the same 30 scenario kinds, and the bootstrap clusters by template (kind × domain). If outcomes depend mostly on the kind, CIs clustered by template are too narrow. Should step 3 and step 9 also report CIs clustered by kind, as a check? | Honest CIs for H1–H3 | Step 3 | Open |
 
 ## Resolved
 
