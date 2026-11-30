@@ -100,3 +100,26 @@ def test_ledger_check_catches_every_mismatch(tmp_path: Path) -> None:
     write_manifest(runs, manifest("r1", status="succeeded", cost_usd=str(cost)), create=False)
     write_manifest(runs, manifest("r2", status="failed"), create=True)
     assert ledger_check(ledger, runs) == ["finished run r2 has no ledger rows"]
+
+
+def test_run_outputs_do_not_make_the_code_dirty(tmp_path: Path) -> None:
+    import subprocess
+
+    from safeact.runs import git_state
+
+    (tmp_path / "ledger").mkdir()
+    (tmp_path / "ledger" / "costs.csv").write_text("a\n", encoding="utf-8")
+    (tmp_path / "code.py").write_text("x = 1\n", encoding="utf-8")
+    for cmd in (
+        ["git", "init", "-q"],
+        ["git", "add", "-A"],
+        ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "init"],
+    ):
+        subprocess.run(cmd, cwd=tmp_path, check=True)
+    assert git_state(tmp_path)[1] is False
+    (tmp_path / "runs" / "r1").mkdir(parents=True)
+    (tmp_path / "runs" / "r1" / "manifest.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "ledger" / "costs.csv").write_text("a\nb\n", encoding="utf-8")
+    assert git_state(tmp_path)[1] is False
+    (tmp_path / "code.py").write_text("x = 2\n", encoding="utf-8")
+    assert git_state(tmp_path)[1] is True

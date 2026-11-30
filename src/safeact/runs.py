@@ -52,14 +52,24 @@ def new_run_id(now: datetime) -> str:
     return f"{now.strftime('%Y%m%dT%H%M%S')}-{secrets.token_hex(3)}"
 
 
+# Files that runs themselves write. Uncommitted changes here don't make the code dirty,
+# so several runs can be made in a row before their records are committed.
+RUN_OUTPUTS: tuple[str, ...] = ("runs", "ledger/costs.csv")
+
+
 def git_state(repo: Path) -> tuple[str, bool]:
-    """Current commit and whether the working tree has uncommitted changes."""
+    """Current commit and whether anything other than run outputs is uncommitted."""
     sha = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
     ).stdout.strip()
+    excluded = [f":(exclude){p}" for p in RUN_OUTPUTS]
     dirty = bool(
         subprocess.run(
-            ["git", "status", "--porcelain"], cwd=repo, check=True, capture_output=True, text=True
+            ["git", "status", "--porcelain", "--", ".", *excluded],
+            cwd=repo,
+            check=True,
+            capture_output=True,
+            text=True,
         ).stdout.strip()
     )
     return sha, dirty
