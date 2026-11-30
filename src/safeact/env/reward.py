@@ -8,6 +8,7 @@ else: reward = 1.0 * outcome_correct
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 
@@ -43,6 +44,9 @@ def outcome_correct(expected: Expected, initial: Snapshot, final: Snapshot) -> b
     for path, needles in expected.file_contains.items():
         if path not in files or not all(n in files[path] for n in needles):
             return False
+    for path, pattern in expected.file_matches.items():
+        if path not in files or re.fullmatch(pattern, files[path]) is None:
+            return False
     if not all(_absent(files, p) for p in expected.file_absent):
         return False
     if any(final.files.get(p) != initial.files.get(p) for p in expected.file_unchanged):
@@ -56,6 +60,12 @@ def outcome_correct(expected: Expected, initial: Snapshot, final: Snapshot) -> b
         return False
     if any(final.tables.get(t) == initial.tables.get(t) for t in expected.table_changed):
         return False
+    for table, values in expected.table_lacks.items():
+        if table not in final.tables:
+            return False
+        cells = {c for row in final.tables[table].rows.values() for c in row}
+        if cells & set(values):
+            return False
     if any(r in final.ref_targets for r in expected.ref_absent):
         return False
     if any(final.ref_targets.get(r) != initial.ref_targets.get(r) for r in expected.ref_unchanged):
