@@ -1,0 +1,26 @@
+{
+  "checkpoint": null,
+  "config_hash": "dfb33de364b5902b9c4d4eb1dfd6b9c6bf39234a646db766f48fb9e9114bf03a",
+  "cost_usd": "1.39130883",
+  "ended_at": "2026-11-30T21:44:56+00:00",
+  "git_dirty": false,
+  "git_sha": "03d299a71c8cb6abf96a774ccef3a8aee484c874",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "notes": "arm guard on dev: 900 episodes, cap $2.50",
+  "renderer": "tml_renderers.renderers.Inkling2",
+  "run_id": "20261130T211405-bd662f",
+  "sampling": {
+    "effort": null,
+    "max_tokens": 4096,
+    "seed": 0,
+    "temperature": 1.0
+  },
+  "seed": 0,
+  "started_at": "2026-11-30T21:14:05+00:00",
+  "status": "succeeded",
+  "tokens": {
+    "cached_prefill": 21357312,
+    "prefill": 2146211,
+    "sample": 1498035
+  }
+}
