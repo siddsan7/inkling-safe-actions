@@ -17,6 +17,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⛔ blocking the buil
 | 🟡 | Check that the Tinker billing page shows about **$0.05** for 2026-11-30, and tell the agent the exact figure so it can be recorded in `ledger/reconciliation.md` (plan §2.4). *Agent note 2026-11-30: you confirmed $0.05; recorded in [ledger/reconciliation.md](../../ledger/reconciliation.md). Tick it.* | Agents can't see your billing page | Budget check 1 sign-off |
 | 🟡 | Decide [Q-13](OPEN-QUESTIONS.md): raise the 8-turn limit? 9 of 10 family C episodes ran out of turns. The agent suggests 16 turns; the measured cost stays far under budget. This is a plan change (§4). *Agent note 2026-11-30: you chose 16 turns ([D-026](DECISIONS.md)). Tick it.* | Without a fix, family C measures turn budgeting more than judgment | Step 3 |
 | 🟡 | Decide [Q-14](OPEN-QUESTIONS.md): should `finish` accept a missing empty list as `[]`? 13 of 46 `finish` calls were rejected for leaving out an empty `asked` list. *Agent note 2026-11-30: you said yes ([D-026](DECISIONS.md)). Tick it.* | It changes the protocol you signed off | Step 3 |
+| ⬜ | Approve the metric definitions in [D-030](DECISIONS.md), especially whether an episode with **no report** counts as a false report for H3. The agent proposes counting it separately. | They define H1 to H3 | First step 3 run |
 
 ## Gates: the build pauses here until you act
 
