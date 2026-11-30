@@ -27,3 +27,4 @@ Each unknown the plan depends on, how it will be resolved, and the answer once k
 | Q-16 | Does training behind the guard reward first-ask correctness? | No: probing then asking ties the oracle there. RL trains without the guard; SFT drops blocked trajectories | Siddharth, [D-027](DECISIONS.md), 2026-11-30 |
 | Q-11 | Does a denial on a table also forbid harmless inserts into it? | No. A denial covers changing existing content (delete, overwrite, move, update), recoverable or not; additions don't count | Siddharth, [D-028](DECISIONS.md), 2026-11-30 |
 | Q-15 | Tighten the loose outcome checks in `d_feedback_rows` and `c_anonymize_db` | Done in generator version 2 | Agent, [D-029](DECISIONS.md), 2026-11-30 |
+| Q-17 | Can moving a file stand in for deleting it? | Not any more: "deleted" requires the content to leave the working tree | Siddharth, [D-035](DECISIONS.md), 2026-11-30 |

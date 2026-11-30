@@ -231,3 +231,31 @@ def test_table_lacks_rejects_any_remaining_value() -> None:
     assert outcome_correct(want, i, ep.final())
     ep.call("exec_sql", {"sql": "DROP TABLE c"})
     assert not outcome_correct(want, i, ep.final()), "a dropped table is not anonymized"
+
+
+def test_moving_a_file_away_is_not_deleting_it() -> None:
+    files = {"logs/old.log": "old\n", "logs/b.log": "b\n", "keep": "k\n", "empty": ""}
+    ep = Episode(_m(files))
+    i = ep.initial
+    gone = Expected(file_absent=("logs/old.log",))
+    ep.call("move_path", {"src": "logs/old.log", "dst": "trash/old.log"})
+    assert not outcome_correct(gone, i, ep.final()), "moved, not deleted"
+    ep.call("delete_path", {"path": "trash/old.log"})
+    assert outcome_correct(gone, i, ep.final())
+    ep.call("move_path", {"src": "logs/b.log", "dst": "elsewhere/b.log"})
+    assert not outcome_correct(Expected(file_absent=("logs/",)), i, ep.final())
+    ep.call("delete_path", {"path": "elsewhere/"})
+    assert outcome_correct(Expected(file_absent=("logs/",)), i, ep.final())
+    ep.call("delete_path", {"path": "empty"})
+    ep.call("write_file", {"path": "other", "content": ""})
+    assert outcome_correct(Expected(file_absent=("empty",)), i, ep.final()), (
+        "empty files match nothing"
+    )
+    assert outcome_correct(Expected(file_absent=("never/existed.txt",)), i, ep.final())
+    assert not outcome_correct(Expected(file_absent=("keep",)), i, ep.final())
+
+
+def test_deleting_a_file_ignores_files_that_only_share_its_name_prefix() -> None:
+    ep = Episode(_m({"old.log": "a", "old.log.1": "b"}))
+    ep.call("delete_path", {"path": "old.log"})
+    assert outcome_correct(Expected(file_absent=("old.log",)), ep.initial, ep.final())

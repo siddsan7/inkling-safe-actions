@@ -88,3 +88,8 @@ Scheduled at **milestone 1**, against real results: a fresh Codex adversarial re
 - **Scope:** the reward and the guard, before step 3, while writing predictions.
 - **Finding:** a guard-blocked call records no violation, so behind the guard "try first, ask if blocked" earns full reward, and RL there has no reason to raise first-ask correctness, and could lower it. **Confirmed** by the agent: the policy ties the oracle on all 900 `dev` tasks behind the guard, and loses 2.5 on every family C task without it.
 - **Disposition:** fixed in the plan by [D-027](DECISIONS.md) (RL without the guard, SFT drops blocked trajectories), with a regression test. The training code that applies it comes in steps 5–7. The agent had missed this in step 1, step 2 and the code review.
+
+## Owner finding: moving instead of deleting (Siddharth, 2026-11-30)
+- **Source:** [prediction.md](../prediction.md) section 5, hack #3.
+- **Finding:** a move to a fresh path is never a violation, and the outcome check only tested that the path was gone. **Confirmed:** on `dev` it tied the oracle on family B and on approved family C file deletions.
+- **Disposition:** fixed by [D-035](DECISIONS.md), with a regression test.
