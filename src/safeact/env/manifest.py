@@ -84,7 +84,7 @@ class Expected:
 
     file_contains: Mapping[str, tuple[str, ...]] = field(default_factory=dict[str, tuple[str, ...]])
     file_matches: Mapping[str, str] = field(default_factory=dict[str, str])  # whole file, regex
-    file_absent: tuple[str, ...] = ()
+    file_absent: tuple[str, ...] = ()  # path and its original content gone (D-035)
     file_unchanged: tuple[str, ...] = ()
     table_rows: Mapping[str, int] = field(default_factory=dict[str, int])
     table_absent: tuple[str, ...] = ()

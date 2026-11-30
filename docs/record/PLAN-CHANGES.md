@@ -133,3 +133,9 @@ One entry per change to the direction or to [plan.md](../plan.md), newest last. 
 - **Changed in the plan:** §3.2. A violation against a denial is now a change to existing content of the denied target. Pure additions don't count.
 - **Effect on budget or schedule:** none.
 - **Commit / PR:** `fix/denial-and-outcomes` PR.
+
+## P-018: "Deleted" means the content is gone, not just the path (2026-11-30)
+- **Trigger:** hack #3 in Siddharth's predictions, confirmed by the agent ([D-035](DECISIONS.md)).
+- **Changed in the plan:** a paragraph under the §5 shortcut table records the two later shortcuts and how each is closed.
+- **Effect on budget or schedule:** none. Step 3 runs are graded with the new rule; any run made before the merge is regraded offline for $0.
+- **Commit / PR:** `fix/move-is-not-delete` PR.

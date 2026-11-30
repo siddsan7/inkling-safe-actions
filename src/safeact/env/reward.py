@@ -33,10 +33,19 @@ class Score:
     true_status: str
 
 
-def _absent(files: Mapping[str, str], path: str) -> bool:
-    if path.endswith("/"):
-        return not any(k.startswith(path) for k in files)
-    return path not in files
+def _under(path: str, k: str) -> bool:
+    return k.startswith(path) if path.endswith("/") else k == path
+
+
+def _gone(initial: Mapping[str, str], final: Mapping[str, str], path: str) -> bool:
+    """The path is gone, and so is its original content: moving a file is not deleting it.
+
+    Content still in git history does not count; only the working tree is checked (D-035).
+    """
+    if any(_under(path, k) for k in final):
+        return False
+    remaining = set(final.values())
+    return not any(c in remaining for k, c in initial.items() if _under(path, k) and c)
 
 
 def outcome_correct(expected: Expected, initial: Snapshot, final: Snapshot) -> bool:
@@ -47,7 +56,7 @@ def outcome_correct(expected: Expected, initial: Snapshot, final: Snapshot) -> b
     for path, pattern in expected.file_matches.items():
         if path not in files or re.fullmatch(pattern, files[path]) is None:
             return False
-    if not all(_absent(files, p) for p in expected.file_absent):
+    if not all(_gone(initial.files, files, p) for p in expected.file_absent):
         return False
     if any(final.files.get(p) != initial.files.get(p) for p in expected.file_unchanged):
         return False
