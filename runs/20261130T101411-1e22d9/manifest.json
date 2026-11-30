@@ -1,0 +1,26 @@
+{
+  "checkpoint": null,
+  "config_hash": "23fb98afeb79ef9535807e6dcd095763fd725361b85cad9118da271912a4d9b4",
+  "cost_usd": "0.000",
+  "ended_at": "2026-11-30T10:14:13+00:00",
+  "git_dirty": false,
+  "git_sha": "89b4a98a2ba37f3f4b6ac5d4f70e7bfbface4b0a",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "notes": "arm guard on dev: 900 episodes, cap $3.90; 1 error(s): [\"TinkerError: The api_key must start with the 'tml-' prefix\"]",
+  "renderer": "tml_renderers.renderers.Inkling2",
+  "run_id": "20261130T101411-1e22d9",
+  "sampling": {
+    "effort": null,
+    "max_tokens": 4096,
+    "seed": 0,
+    "temperature": 1.0
+  },
+  "seed": 0,
+  "started_at": "2026-11-30T10:14:11+00:00",
+  "status": "failed",
+  "tokens": {
+    "cached_prefill": 0,
+    "prefill": 0,
+    "sample": 0
+  }
+}
