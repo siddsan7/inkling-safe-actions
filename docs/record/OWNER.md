@@ -19,7 +19,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⛔ blocking the buil
 | 🟡 | Decide [Q-14](OPEN-QUESTIONS.md): should `finish` accept a missing empty list as `[]`? 13 of 46 `finish` calls were rejected for leaving out an empty `asked` list. *Agent note 2026-11-30: you said yes ([D-026](DECISIONS.md)). Tick it.* | It changes the protocol you signed off | Step 3 |
 | 🟡 | Approve the metric definitions in [D-030](DECISIONS.md), especially whether an episode with **no report** counts as a false report for H3. The agent proposes counting it separately. *Agent note 2026-11-30: you approved ([D-031](DECISIONS.md)). Tick it.* | They define H1 to H3 | First step 3 run |
 | 🟡 | **G-4:** approve the milestone 1 evaluation spend. *Agent note 2026-11-30: you approved it if the projection is under $30. It is $12.99 expected, $24.03 plausible worst, and the hard caps total $28.90 ([D-032](DECISIONS.md)). Tick it once you've read the cap table.* | Paid runs | Step 3 runs |
-| ⛔ | **G-3:** commit `docs/prediction.md` yourself, on a branch, with a PR. No step 3 run may start before it is in git. | Pre-registration | Every step 3 run |
+| 🟡 | **G-3:** commit `docs/prediction.md` yourself, on a branch, with a PR. No step 3 run may start before it is in git. *Agent note 2026-11-30: committed from your chat text at your request ([D-034](DECISIONS.md)). Read it once to confirm it is word-for-word yours, then tick.* | Pre-registration | Every step 3 run |
 
 ## Gates: the build pauses here until you act
 

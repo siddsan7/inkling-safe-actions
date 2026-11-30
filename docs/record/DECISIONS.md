@@ -348,3 +348,10 @@ Template:
   - The version with the highest mean reward on those 100 tasks wins. Ties go to the earlier version. The winner runs on all of `dev` and `test`.
   - `src/safeact/eval/arms.py` refuses more than 10 versions.
 - **Decided by:** Agent. Open to change before tuning starts.
+
+## D-034: Predictions committed; the agent transcribed them on Siddharth's instruction (2026-11-30)
+- **Context:** the repo rule is that only Siddharth writes `docs/prediction.md`. Siddharth pasted his complete predictions in chat and wrote: "I just gave you my entire prediction doc pasted in the last prompt. use that in the format you gave me to write in. and then merge the PR".
+- **Decision:** a one-time exception, at his explicit request. The agent placed his text verbatim into the format and changed no wording or number. It only rebuilt the tables the paste had flattened and filled in the date (2026-11-30). The file carries a transcription note.
+- **Timing:** committed before any step 3 run, which satisfies G-3. The run registry has no step 3 run yet.
+- **Decided by:** Siddharth.
+
