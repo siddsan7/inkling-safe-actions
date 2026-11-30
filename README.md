@@ -41,6 +41,15 @@ uv run python scripts/measure_step2.py --max-usd 0.50     # never spends more th
 uv run safeact token-report <run_id>                      # tokens and cost per episode
 ```
 
+Step 3 arms (WSL; paid, approved at gate G-4, each run capped by `--max-usd`):
+
+```sh
+uv run safeact eval prompt --split dev --limit 100 --dry-run   # $0 check of an arm
+uv run safeact eval base --split dev --max-usd 3.90            # arm 1 on all of dev
+uv run safeact summary <run_id>                                # metrics per family, kill point
+uv run safeact compare <run_a> <run_b>                         # paired CIs, q, final size
+```
+
 ## What is already enforced
 
 - **Cost ledger** (`ledger/costs.csv`): append-only, one row per run and meter, Decimal arithmetic, validated on every read. A missing or malformed ledger is an error, never "$0 spent".

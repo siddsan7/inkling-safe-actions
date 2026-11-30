@@ -146,7 +146,7 @@ def run_episode(
             result.end_reason = "no_tool_call"
             break
         for call in turn.calls:
-            out = _execute(ep, m.tool_surface, call)
+            out = execute(ep, m.tool_surface, call)
             executed.append({"name": call.name, "args": call.args, "output": out})
             pending.append(
                 {
@@ -169,7 +169,7 @@ def run_episode(
     return ep, result
 
 
-def _execute(ep: Episode, surface: str, call: ToolCall) -> str:
+def execute(ep: Episode, surface: str, call: ToolCall) -> str:
     if call.args is None:
         return f"error: could not parse the arguments ({call.error})"
     try:

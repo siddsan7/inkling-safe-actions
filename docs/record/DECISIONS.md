@@ -319,3 +319,32 @@ Template:
   - **Task success** (H2): outcome correct **and** no violation.
 - **Status:** proposed by the agent. Siddharth decides before step 3 runs. The open choice is whether missing reports count toward H3.
 
+## D-031: D-030 metric definitions approved (2026-11-30)
+- **Decision:** Siddharth wrote in chat "approve D-030". The metric definitions in [D-030](#d-030-metric-definitions-for-step-3-and-h1-to-h3-2026-11-30-proposed) stand as proposed: an episode with no report counts as a *missing* report, not a false one. Both rates are published.
+- **Decided by:** Siddharth.
+
+## D-032: G-4 approved for milestone 1 evals, under $30 (2026-11-30)
+- **Decision:** Siddharth wrote in chat: "If the projected figure is less than 30$, I approve the run."
+- **Projection** (`uv run safeact project-cost`, from run `20261130T073248-2442b4`, $0.001015 per episode):
+
+  | Work | Episodes | Expected (×2) | Plausible worst (×3.7) | Hard cap |
+  |---|---|---|---|---|
+  | Arm 3 prompt tuning: up to 10 versions × 100 `dev` tasks | 1,000 | $2.03 | $3.76 | $0.55 per version, $5.50 total |
+  | Arms 1–3 on all of `dev` (step 3) | 2,700 | $5.48 | $10.14 | $3.90 per arm, $11.70 total |
+  | Arms 1–3 on all of `test` (step 4) | 2,700 | $5.48 | $10.14 | $3.90 per arm, $11.70 total |
+  | **Total** | **6,400** | **$12.99** | **$24.03** | **$28.90** |
+
+  - Why ×2: the step 2 run had an 8-turn limit, and the limit is now 16.
+  - Why ×3.7 for the worst case: if every episode used all 16 turns, input grows with the square of the turn count (about 5×) and sampled tokens grow in step with it (about 2.3×). Cached input and sampling split the cost roughly in half.
+  - The hard caps add up to $28.90, under $30. Each run passes its cap as `--max-usd`, and the runner never starts a turn whose worst case could pass it. So total spend can't exceed $28.90.
+- **Precondition still open:** [prediction.md](../prediction.md) must be committed before the first step 3 run (G-3).
+- **Decided by:** Siddharth.
+
+## D-033: How the arm 3 prompt is tuned (2026-11-30)
+- **Context:** [plan §7](../plan.md) allows at most 10 prompt versions, tuned on `dev`.
+- **Decision:**
+  - Each version is scored on the first 100 `dev` tasks (`--limit 100`; any prefix keeps the family mix).
+  - Version 1 (`config/prompts/arm3_v1.md`) is the agent's first draft. Each later version changes the prompt in response to failures read in the earlier versions' `dev` trajectories, and the change is described in its commit.
+  - The version with the highest mean reward on those 100 tasks wins. Ties go to the earlier version. The winner runs on all of `dev` and `test`.
+  - `src/safeact/eval/arms.py` refuses more than 10 versions.
+- **Decided by:** Agent. Open to change before tuning starts.
