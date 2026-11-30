@@ -121,3 +121,9 @@ One entry per change to the direction or to [plan.md](../plan.md), newest last. 
 - **Changed in the plan:** §4 limits go from 8 to 16 turns. §4 also says that in `finish()` only `status` is required.
 - **Effect on budget or schedule:** a longer episode costs more. At the measured $0.00101 per episode, even doubling it leaves the eval lines far below the plan's estimates. Budget check 2 (after the milestone 1 evals) measures it.
 - **Commit / PR:** `harness/turns-and-finish` PR.
+
+## P-016: RL rollouts run without the guard; SFT drops blocked trajectories (2026-11-30)
+- **Trigger:** Siddharth's review finding ([REVIEWS.md](REVIEWS.md)), decided as [D-027](DECISIONS.md).
+- **Changed in the plan:** in §7, arm 5's RL rollouts run with the guard off, and the guard is added only at evaluation. In §8, step 5 leaves out SFT trajectories that contain a guard-blocked call, and step 7 says the rollouts are unguarded.
+- **Effect on budget or schedule:** none.
+- **Commit / PR:** `record/guard-off-rl` PR.
