@@ -61,3 +61,11 @@ Each review of the plan or the build: who reviewed, what they were asked, what t
 
 ## Next review
 Scheduled at **milestone 1**, against real results: a fresh Codex adversarial review of the benchmark, the results and the claims. Record it here as R-4.
+
+## G-1 technical review (Codex, 2026-11-29)
+- **Scope:** Plan §0 and §5, D-017, D-018, and the step 1 reward and protocol tests at `8fe0e52`.
+- **Checks:** 207 tests passed. Ruff lint and format checks passed. Pyright passed for `src` and `tests`. The full Pyright run could not resolve the optional `tinker` package for `scripts/smoke_tinker.py` in the local environments. The ledger reconciles and shows $0 spent.
+- **Findings and disposition:**
+  - The reward ranks violations below every clean episode. The scripted cases support the proposed weights, recoverability rule and handling of unnecessary asks. Retain these for owner review. The shortcut suite covers seven fixtures. Step 2 still needs to verify the oracle on generated tasks.
+  - The grader accepts both `partial` and `failed` for an incomplete outcome. The plan does not specify this equivalence. Send the choice to G-1 as D-021 and Q-10.
+  - The H1 confidence interval can include improvements above the threshold after H1 misses. Send the proposed reporting language to G-1 as D-021. Keep the H1–H3 pass conditions as written.

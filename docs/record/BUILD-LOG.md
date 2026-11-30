@@ -63,6 +63,8 @@ One entry per step, written when the step ends. Step definitions and acceptance 
 
 ## Step 1: sandbox, classifier, protocol, guard, reward (2026-11-29 → in progress)
 - **Branch / PR:** `step1/env`, stacked on `step0/skeleton`. PR not opened yet.
+- **Update 2026-11-29:** [PR #3](https://github.com/siddsan7/inkling-safe-actions/pull/3) merged into `main` (`8fe0e52`), with CI green including mutation testing. On `main` after the merge, `pytest` → 207 passed. G-1 is still open ([D-020](DECISIONS.md)).
+- **Update 2026-11-29:** G-1 signed off by Siddharth ([D-022](DECISIONS.md)). Step 1 is closed.
 - **Built** (`src/safeact/env/`):
   - `manifest.py`: the typed task manifest, with validation for each family.
   - `sandbox.py`: in-memory files, SQLite `:memory:` and the 12 tools.

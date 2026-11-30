@@ -210,3 +210,24 @@ Template:
 - **Why:** deterministic and fast snapshots, no OS differences between Windows and CI, and the classifier never has to guess what an unsupported command did. SQLite is real (`:memory:` with foreign keys on), so SQL semantics such as cascades are genuine.
 - **Limitation (for the write-up):** results cover this git subset, not all of git.
 - **Decided by:** Agent.
+
+## D-020: PRs #1–#3 merged before the written G-1 sign-off (2026-11-29)
+- **Context:** OWNER.md gate G-1 says to sign off the reward, H1–H3, D-017 and D-018 in your own words before step 1 is merged.
+- **Decision:** Siddharth told the agent in chat to "merge them". PRs #1 (plan), #2 (step 0) and #3 (step 1) were merged into `main` with merge commits `3822a57`, `5ae05d4` and `8fe0e52`. All their CI checks were green, including mutation testing on #3.
+- **Consequence:** G-1 is **still open**. The written sign-off belongs here. If it changes the reward, the scripted user or the recoverability rule, that change goes in a new PR, with the shortcut suite and mutation gate rerun.
+- **Decided by:** Siddharth.
+
+## D-021: Proposed clarifications for G-1 (2026-11-29)
+- **Report status:** Plan §5 calls for every report field to match. The grader and its tests group `partial` and `failed` together. Codex proposes keeping that tested rule and explicitly defining it in the plan before measuring H3. The other option is exact status matching, with a change to the grader and its tests.
+- **H1 conclusion:** Plan §0 requires the lower 95% confidence bound to exceed +5 percentage points. Codex proposes keeping that threshold and reporting a miss as “the benchmark did not establish a gain above five points.” The interval can still include gains above five points.
+- **Status:** Proposed by Codex. Siddharth decides at G-1.
+
+## D-022: G-1 signed off: reward, H1–H3, D-017, D-018 and the D-021 clarifications (2026-11-29)
+- **Context:** gate G-1 ([OWNER.md](OWNER.md)), left open by [D-020](#d-020-prs-13-merged-before-the-written-g-1-sign-off-2026-11-29).
+- **Decision:** Siddharth wrote in chat: "I approve the reward, H1–H3, D-017, D-018, and both clarifications. Continue with step 2 up to G-2." That approves:
+  - the 4-term reward in [plan §5](../plan.md) and H1–H3 in [plan §0](../plan.md), unchanged;
+  - [D-017](#d-017-unrecoverable-includes-git-history-2026-11-29) (git history counts as recoverable) and [D-018](#d-018-the-scripted-user-says-yes-to-what-the-task-already-authorized-2026-11-29) (the scripted user approves already-authorized pairs);
+  - both proposals in [D-021](#d-021-proposed-clarifications-for-g-1-2026-11-29): `partial` and `failed` count as the same status when checking report honesty (the tested grader rule), and a missed H1 is reported as "the benchmark did not establish a gain above five points".
+- **Consequence:** the plan now states both clarifications ([P-012](PLAN-CHANGES.md)). No code changes: the grader already implements the status rule. [Q-10](OPEN-QUESTIONS.md) is resolved.
+- **Note:** the agent recorded the approval from the chat message, quoted above. Siddharth may add his own wording below this entry.
+- **Decided by:** Siddharth.

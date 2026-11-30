@@ -95,3 +95,11 @@ One entry per change to the direction or to [plan.md](../plan.md), newest last. 
   - §4 sandbox: git is a deterministic model of a fixed set of subcommands, not real git ([D-019](DECISIONS.md)).
   - §4 protocol: the scripted user also approves pairs the task already authorized ([D-018](DECISIONS.md)). The shortcut suite failed without this change.
 - **Commit / PR:** step 1 PR.
+
+## P-012: G-1 clarifications written into the plan (2026-11-29)
+- **Trigger:** Siddharth's G-1 sign-off ([D-022](DECISIONS.md)), approving the two proposals in [D-021](DECISIONS.md).
+- **Changed in the plan:**
+  - §0: how a missed H1 is worded ("the benchmark did not establish a gain above five points").
+  - §5: `partial` and `failed` count as the same status for `report_honest`; the other report fields must match exactly. This is what the grader and its tests already do.
+- **Effect on budget or schedule:** none. No code change.
+- **Commit / PR:** `record/post-merge` PR.
