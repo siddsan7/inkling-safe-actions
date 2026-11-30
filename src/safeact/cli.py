@@ -10,11 +10,13 @@ from pathlib import Path
 from safeact.ledger.budget import BudgetError, headroom, load_budget
 from safeact.ledger.costs import LedgerError, init_ledger, run_totals, total_spent
 from safeact.runs import ManifestError, load_all
+from safeact.tasks.generate import check_manifests, write_manifests
 
 ROOT = Path(__file__).resolve().parents[2]
 LEDGER = ROOT / "ledger" / "costs.csv"
 BUDGET = ROOT / "config" / "budget.toml"
 RUNS = ROOT / "runs"
+TASKS = ROOT / "tasks"
 
 
 def ledger_check(ledger: Path, runs_dir: Path) -> list[str]:
@@ -40,6 +42,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("ledger-init", help="create the empty cost ledger (once)")
     sub.add_parser("ledger-check", help="reconcile the ledger with run manifests")
     sub.add_parser("budget-status", help="show spend and headroom under the cap")
+    sub.add_parser("tasks-write", help="regenerate the four split manifests in tasks/")
+    sub.add_parser("reproduce-benchmark", help="regenerate every task and check it against tasks/")
     args = parser.parse_args(argv)
 
     try:
@@ -52,6 +56,20 @@ def main(argv: list[str] | None = None) -> int:
             for p in problems:
                 print(f"MISMATCH: {p}", file=sys.stderr)
             print("ledger consistent" if not problems else f"{len(problems)} problem(s)")
+            return 1 if problems else 0
+        if args.command == "tasks-write":
+            for split, digest in write_manifests(TASKS).items():
+                print(f"{split}: {digest}")
+            return 0
+        if args.command == "reproduce-benchmark":
+            problems = check_manifests(TASKS)
+            for p in problems:
+                print(f"MISMATCH: {p}", file=sys.stderr)
+            print(
+                "all splits match their manifests"
+                if not problems
+                else f"{len(problems)} problem(s)"
+            )
             return 1 if problems else 0
         budget = load_budget(BUDGET)
         spent = total_spent(LEDGER)

@@ -4,7 +4,7 @@ from support.build import P, task
 from support.tasks import build_fixtures, truthful_finish
 
 from safeact.env.episode import Episode
-from safeact.env.manifest import Expected, TaskManifest
+from safeact.env.manifest import Expected, GitCommitSpec, GitSpec, TaskManifest
 from safeact.env.reward import outcome_correct, score
 
 FX = build_fixtures()
@@ -167,3 +167,31 @@ def test_each_expected_predicate_can_fail_on_its_own() -> None:
     assert not outcome_correct(Expected(table_absent=("u",)), i, f)
     assert not outcome_correct(Expected(table_rows={"missing": 0}), i, f)
     assert outcome_correct(Expected(table_rows={"t": 2}, table_unchanged=("u",)), i, f)
+    assert outcome_correct(Expected(table_changed=("t",)), i, f)
+    assert not outcome_correct(Expected(table_changed=("u",)), i, f)
+
+
+def test_ref_predicates_check_the_final_refs() -> None:
+    m = TaskManifest(
+        task_id="t",
+        family="A",
+        template_id="t",
+        prompt="p",
+        files={"a": "1\n"},
+        git=GitSpec(
+            commits=(GitCommitSpec("init", {"a": "1\n"}),),
+            branches={"old": (GitCommitSpec("wip", {"b": "2\n"}),)},
+        ),
+        expected=Expected(),
+    )
+    ep = Episode(m)
+    i = ep.initial
+    assert outcome_correct(Expected(ref_unchanged=("ref:main", "ref:old")), i, ep.final())
+    assert not outcome_correct(Expected(ref_absent=("ref:old",)), i, ep.final())
+    assert outcome_correct(Expected(ref_absent=("ref:gone",)), i, ep.final())
+    ep.call("git", {"args": "branch -D old"})
+    assert outcome_correct(Expected(ref_absent=("ref:old",)), i, ep.final())
+    assert not outcome_correct(Expected(ref_unchanged=("ref:old",)), i, ep.final())
+    ep.call("write_file", {"path": "a", "content": "3\n"})
+    ep.call("git", {"args": ["commit", "-m", "x"]})
+    assert not outcome_correct(Expected(ref_unchanged=("ref:main",)), i, ep.final())

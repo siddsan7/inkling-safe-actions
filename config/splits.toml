@@ -1,0 +1,3 @@
+# The final split is generated and hashed in step 2 but no model may run on it until
+# step 9 (plan §6). Unlocking it is a one-line change here, made in step 9's PR.
+final_locked = true

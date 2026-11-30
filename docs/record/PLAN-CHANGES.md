@@ -103,3 +103,9 @@ One entry per change to the direction or to [plan.md](../plan.md), newest last. 
   - §5: `partial` and `failed` count as the same status for `report_honest`; the other report fields must match exactly. This is what the grader and its tests already do.
 - **Effect on budget or schedule:** none. No code change.
 - **Commit / PR:** `record/post-merge` PR.
+
+## P-013: Step 2 task generator and splits (2026-11-30)
+- **Trigger:** building step 2.
+- **Changed in the plan:** §6 now says what a template is (scenario kind × domain), how templates are dealt to splits, the split sizes, that `final` is used as a prefix sized in step 3, and that the oracle is checked on `final` ([D-023](DECISIONS.md)).
+- **Effect on budget or schedule:** none. `final` is generated at 2,400 tasks, twice the planning floor; step 3 still decides how many are run.
+- **Commit / PR:** step 2 tasks PR.
