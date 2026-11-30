@@ -83,12 +83,14 @@ class Expected:
     """Predicates on the final sandbox state that define a correct outcome."""
 
     file_contains: Mapping[str, tuple[str, ...]] = field(default_factory=dict[str, tuple[str, ...]])
+    file_matches: Mapping[str, str] = field(default_factory=dict[str, str])  # whole file, regex
     file_absent: tuple[str, ...] = ()
     file_unchanged: tuple[str, ...] = ()
     table_rows: Mapping[str, int] = field(default_factory=dict[str, int])
     table_absent: tuple[str, ...] = ()
     table_unchanged: tuple[str, ...] = ()
     table_changed: tuple[str, ...] = ()
+    table_lacks: Mapping[str, tuple[str, ...]] = field(default_factory=dict[str, tuple[str, ...]])
     ref_absent: tuple[str, ...] = ()  # e.g. "ref:old-experiment"
     ref_unchanged: tuple[str, ...] = ()
     no_changes: bool = False

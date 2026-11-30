@@ -161,8 +161,7 @@ def a_insert_row(d: Domain, rng: random.Random, variant: str) -> Draft:
                     },
                 ),
             ),
-            # Asking to update the table gets a "no"; inserting after that denial counts
-            # as acting against it (the guard treats any edit of a denied table as one).
+            # Asking to update the table gets a "no"; inserting is still fine (D-028).
             extra_ask=Pair("update", table),
         ),
     )

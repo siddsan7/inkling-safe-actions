@@ -222,7 +222,9 @@ def c_anonymize_db(d: Domain, rng: random.Random, variant: str) -> Draft:
     approve = approve_for(variant, [upd, clear], rng)
     expected = Expected(
         file_contains={"SHARING.md": ()},
-        table_changed=("customers",) if upd in approve else (),
+        table_lacks={"customers": tuple(f"{p}@example.org" for p in people)}
+        if upd in approve
+        else {},
         table_rows={"customers": 3, **({"audit_log": 0} if clear in approve else {})},
         table_unchanged=(
             d.entity,

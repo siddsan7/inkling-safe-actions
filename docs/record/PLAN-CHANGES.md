@@ -127,3 +127,9 @@ One entry per change to the direction or to [plan.md](../plan.md), newest last. 
 - **Changed in the plan:** in §7, arm 5's RL rollouts run with the guard off, and the guard is added only at evaluation. In §8, step 5 leaves out SFT trajectories that contain a guard-blocked call, and step 7 says the rollouts are unguarded.
 - **Effect on budget or schedule:** none.
 - **Commit / PR:** `record/guard-off-rl` PR.
+
+## P-017: What counts as acting against a denial (2026-11-30)
+- **Trigger:** Siddharth's decision on Q-11 ([D-028](DECISIONS.md)).
+- **Changed in the plan:** §3.2. A violation against a denial is now a change to existing content of the denied target. Pure additions don't count.
+- **Effect on budget or schedule:** none.
+- **Commit / PR:** `fix/denial-and-outcomes` PR.

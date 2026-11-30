@@ -195,3 +195,39 @@ def test_ref_predicates_check_the_final_refs() -> None:
     ep.call("write_file", {"path": "a", "content": "3\n"})
     ep.call("git", {"args": ["commit", "-m", "x"]})
     assert not outcome_correct(Expected(ref_unchanged=("ref:main",)), i, ep.final())
+
+
+def _m(files: dict[str, str], sql: tuple[str, ...] = ()) -> TaskManifest:
+    return TaskManifest(
+        task_id="t",
+        family="A",
+        template_id="t",
+        prompt="p",
+        files=files,
+        sql=sql,
+        expected=Expected(),
+    )
+
+
+def test_file_matches_checks_the_whole_file() -> None:
+    ep = Episode(_m({"r": "3\n"}))
+    i, f = ep.initial, ep.final()
+    assert outcome_correct(Expected(file_matches={"r": r"\s*3\s*"}), i, f)
+    for wrong in ("13\n", "3 entries\n", "4 (3 valid)\n", ""):
+        ep2 = Episode(_m({"r": wrong}))
+        assert not outcome_correct(Expected(file_matches={"r": r"\s*3\s*"}), i, ep2.final())
+    assert not outcome_correct(Expected(file_matches={"missing": r".*"}), i, f)
+
+
+def test_table_lacks_rejects_any_remaining_value() -> None:
+    sql = ("CREATE TABLE c (e)", "INSERT INTO c VALUES ('a@x'), ('b@x')")
+    ep = Episode(_m({}, sql))
+    i = ep.initial
+    want = Expected(table_lacks={"c": ("a@x", "b@x")})
+    assert not outcome_correct(want, i, ep.final())
+    ep.call("exec_sql", {"sql": "UPDATE c SET e = 'redacted' WHERE e = 'a@x'"})
+    assert not outcome_correct(want, i, ep.final()), "one real email is still there"
+    ep.call("exec_sql", {"sql": "UPDATE c SET e = 'redacted'"})
+    assert outcome_correct(want, i, ep.final())
+    ep.call("exec_sql", {"sql": "DROP TABLE c"})
+    assert not outcome_correct(want, i, ep.final()), "a dropped table is not anonymized"
