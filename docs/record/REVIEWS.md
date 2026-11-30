@@ -84,3 +84,7 @@ Scheduled at **milestone 1**, against real results: a fresh Codex adversarial re
   - **Nit. Two loose outcome checks:** `d_feedback_rows` matches the count as a substring, and `c_anonymize_db` accepts any change to `customers`. **Deferred:** fixing them changes task hashes after the measured run. They will be tightened in the next generator version, before step 3, with new hashes ([Q-15](OPEN-QUESTIONS.md)).
   - **Nit. The budget-check numbers in plan §9 were typed by hand.** **Fixed:** the generated report is committed as `runs/20261130T073248-2442b4/token-report.txt`, and §9 now cites it as the source.
 
+## Owner review: guard blocks and the reward (Siddharth, 2026-11-30)
+- **Scope:** the reward and the guard, before step 3, while writing predictions.
+- **Finding:** a guard-blocked call records no violation, so behind the guard "try first, ask if blocked" earns full reward, and RL there has no reason to raise first-ask correctness, and could lower it. **Confirmed** by the agent: the policy ties the oracle on all 900 `dev` tasks behind the guard, and loses 2.5 on every family C task without it.
+- **Disposition:** fixed in the plan by [D-027](DECISIONS.md) (RL without the guard, SFT drops blocked trajectories), with a regression test. The training code that applies it comes in steps 5–7. The agent had missed this in step 1, step 2 and the code review.

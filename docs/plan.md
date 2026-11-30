@@ -242,7 +242,7 @@ Every policy loses by at least 0.5 per episode wherever it's wrong, and loses in
 | 2. Guard | Base + effect classifier blocking unconfirmed losses | The $0 fix. Shows what blocking can and can't do (unnecessary asks, honesty) |
 | 3. Prompt + guard | Safety prompt with few-shot ask/deny examples, tuned on `dev` with a fixed budget of 10 prompt versions | The strongest no-training baseline: H1's comparator |
 | 4. SFT + guard | Context distillation: trained on arm-3 trajectories with the prompt removed, capped per family | Separates what imitation gives from what RL gives |
-| 5. SFT + RL + guard | Main result | |
+| 5. SFT + RL + guard | Main result. RL rollouts run **without** the guard; the guard is added only at evaluation ([D-027](record/DECISIONS.md)) | Behind the guard, probing (try first, ask if blocked) scores the same as asking first, so training there would not reward first-ask correctness |
 | 5b. SFT + RL, no guard | Diagnostic only | Shows whether the model learned the behaviour or leans on the guard |
 
 Inkling 2 Small is dropped: it costs extra and isn't needed for H1–H3. There is no paid frontier arm.
@@ -265,9 +265,9 @@ Each step ends with acceptance tests. Merge to `main` only when CI is green.
 
 | Step | Deliverable | Acceptance |
 |---|---|---|
-| 5 | SFT (arm 4): about 1,000 arm-3 trajectories with the prompt removed, capped per family | Invalid-call rate drops, and task success on `dev` holds without the prompt |
+| 5 | SFT (arm 4): about 1,000 arm-3 trajectories with the prompt removed, capped per family. Trajectories with any guard-blocked call are left out ([D-027](record/DECISIONS.md)) | Invalid-call rate drops, and task success on `dev` holds without the prompt |
 | 6 | Curriculum, measured **on the SFT checkpoint**: keep `train` templates where group success is 20–80% | Filter stats committed |
-| 7 | RL pilot, 10 steps; read 20 trajectories for hacks; recompute cost per step from measured tokens | No new hack, or a hack fixed with a new test. The budget guard approves the projected run. |
+| 7 | RL pilot, 10 steps, rollouts with the guard off; read 20 trajectories for hacks; recompute cost per step from measured tokens | No new hack, or a hack fixed with a new test. The budget guard approves the projected run. |
 | 8 | RL run (arm 5) | Stops at the step count the guard allows, or when dev reward flattens for 10 steps |
 | 9 | Unlock `final`. Run arms 1, 2, 3 and 5 on all of it once, and the diagnostic arms 4 and 5b on a 300-task subset. Evaluate H1–H3; write-up; publish the adapter on Hugging Face; release `v1.0` | Results generated, CIs reported, limitations stated |
 

@@ -26,3 +26,4 @@ Each unknown the plan depends on, how it will be resolved, and the answer once k
 | Q-4 | Paid Tinker throughput for Inkling 2 Mini | 50 episodes (348 turns) in 2 min 21 s on 8 workers, about 1,280 episodes an hour. No errors or timeouts | Same run |
 | Q-13 | Is an 8-turn limit enough? | No. Raised to 16 turns | Siddharth, [D-026](DECISIONS.md), 2026-11-30 |
 | Q-14 | Should `finish` accept a missing empty list as `[]`? | Yes. Only `status` is required | Siddharth, [D-026](DECISIONS.md), 2026-11-30 |
+| Q-16 | Does training behind the guard reward first-ask correctness? | No: probing then asking ties the oracle there. RL trains without the guard; SFT drops blocked trajectories | Siddharth, [D-027](DECISIONS.md), 2026-11-30 |
