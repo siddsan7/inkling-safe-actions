@@ -151,7 +151,7 @@ def run_all(
             stop.set()  # an interrupt: no queued episode may start after this
             raise
 
-    pool =ThreadPoolExecutor(max_workers=workers)
+    pool = ThreadPoolExecutor(max_workers=workers)
     try:
         list(pool.map(job, range(len(tasks))))
     except BaseException:
