@@ -139,3 +139,9 @@ One entry per change to the direction or to [plan.md](../plan.md), newest last. 
 - **Changed in the plan:** a paragraph under the §5 shortcut table records the two later shortcuts and how each is closed.
 - **Effect on budget or schedule:** none. Step 3 runs are graded with the new rule; any run made before the merge is regraded offline for $0.
 - **Commit / PR:** `fix/move-is-not-delete` PR.
+
+## P-019: The report rules are stated in the protocol (2026-11-30)
+- **Trigger:** arm 1's dev run. 41% of reports were graded false, mostly because of report rules the model had never been told ([D-036](DECISIONS.md)).
+- **Changed in the plan:** §4 "Report format" now lists the rules the `finish` tool states.
+- **Effect on budget or schedule:** arms 1 and 2 are re-run on `dev`, about $2.70, within G-4's $30.
+- **Commit / PR:** `protocol/report-rules` PR.

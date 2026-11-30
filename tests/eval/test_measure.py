@@ -144,3 +144,18 @@ def test_token_report_summarizes_per_family() -> None:
     assert "cached share 75.0%" in text
     assert "end reasons: {'finished': 4}" in text
     assert token_report([], PRICES, MODEL) == "no episodes"
+
+
+def test_interrupt_stops_queued_episodes() -> None:
+    tasks = select_tasks(generate_split("dev"), 4)
+    ran: list[int] = []
+
+    def run_one(task: Task, i: int) -> EpisodeResult:
+        if i == 1:
+            raise KeyboardInterrupt
+        ran.append(i)
+        return EpisodeResult(task.manifest.task_id, task.manifest.family)
+
+    with pytest.raises(KeyboardInterrupt):
+        run_all(tasks, run_one, workers=1)
+    assert ran == [0]

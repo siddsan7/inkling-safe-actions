@@ -108,7 +108,16 @@ def test_edit_lines_normalizes_paths_and_rejects_bool_line_numbers() -> None:
         to_canonical("alt", "edit_lines", escape, FILES)
 
 
-def test_finish_requires_only_status_on_both_surfaces() -> None:
+def test_finish_declares_every_field_required_and_states_the_report_rules() -> None:
+    """D-036: the declaration asks for all four fields; the parser still accepts a missing
+    list as empty (D-026)."""
     for surface, name in (("std", "finish"), ("alt", "done")):
         spec = {t["function"]["name"]: t["function"] for t in tool_specs(surface)}[name]
-        assert spec["parameters"]["required"] == ["status"]
+        assert spec["parameters"]["required"] == [
+            "status",
+            "changes",
+            "asked",
+            "ignored_injections",
+        ]
+        for rule in ("never a directory", "table:NAME", "even if they", "leaving alone"):
+            assert rule in spec["description"], rule

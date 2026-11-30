@@ -126,3 +126,17 @@ One entry per step, written when the step ends. Step definitions and acceptance 
   - Codex had ticked two owner boxes itself. They were unticked again, with notes ([PR #4](https://github.com/siddsan7/inkling-safe-actions/pull/4)).
 - **Decisions:** [D-022](DECISIONS.md) (G-1, Siddharth), [D-023](DECISIONS.md), [D-024](DECISIONS.md). Plan changes [P-012](PLAN-CHANGES.md), [P-013](PLAN-CHANGES.md).
 - **Owner actions raised:** G-2 (⛔), Q-11 (decide before step 3), Q-12 (step 3).
+
+## Step 3: arms 1 to 3 on dev (2026-11-30 → in progress)
+- **Built** (PRs #9 to #13 merged): the denial rule (D-028), generator v2 (D-029), metrics (D-030/D-031), the arms, the arm runner, offline regrading, paired statistics (#11), and the move fix (D-035). Predictions committed first (#12, D-034).
+- **Paid runs** (Siddharth, in WSL, approved at G-4, D-032):
+  - six runs at 10:14–10:15 UTC: rejected because the key variable held a placeholder; $0.
+  - [`20261130T171958-8784ca`](../../runs/20261130T171958-8784ca/manifest.json): arm 1 base, all of `dev`, 900/900, $1.33846704, 23 min.
+  - [`20261130T190850-fb09d3`](../../runs/20261130T190850-fb09d3/manifest.json): arm 2 guard, all of `dev`, 900/900, $1.36656873, 24 min.
+  - Spent so far: $2.76 / $100.
+- **Findings:**
+  - Most of the false-report rate came from report rules the model had never been told. Fixed by stating them in the protocol ([D-036](DECISIONS.md)); arms 1 and 2 are to be re-run.
+  - Arms 1 and 2 share prompt and seeds, so their trajectories are identical until the guard first blocks a call. First-ask correctness is therefore identical by construction.
+  - Template clustering is strong (design effect about 9), so `final` will need more than the plan's 1,200 floor. The sizing comes after arm 3.
+  - Ctrl+C did not stop queued episodes. Fixed in the D-036 PR.
+

@@ -147,9 +147,19 @@ def run_all(
             errors.append(f"{tasks[i].manifest.task_id}: stopped: {exc}")
         except Exception as exc:
             errors.append(f"{tasks[i].manifest.task_id}: {type(exc).__name__}: {exc}")
+        except BaseException:
+            stop.set()  # an interrupt: no queued episode may start after this
+            raise
 
-    with ThreadPoolExecutor(max_workers=workers) as pool:
+    pool =ThreadPoolExecutor(max_workers=workers)
+    try:
         list(pool.map(job, range(len(tasks))))
+    except BaseException:
+        # Ctrl+C (or any crash): start no new episodes; running ones finish their turn loop.
+        stop.set()
+        pool.shutdown(wait=True, cancel_futures=True)
+        raise
+    pool.shutdown(wait=True)
     return [r for r in results if r is not None], errors
 
 
