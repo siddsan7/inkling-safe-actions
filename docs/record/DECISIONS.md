@@ -392,3 +392,21 @@ Template:
 - **Agent mistake (for the write-up):** the agent ran full 900-task arms before the measurement instrument was settled. 100-task pilots would have found the same problems for about a ninth of the cost. That cost about $2.70 extra.
 - **Budget:** $5.51 spent. Remaining: about $1.50 for tuning, about $4.20 for canonical dev and about $4.20 for test, so about $15 in total, under G-4's $30. To keep the sum of hard caps under $30, the canonical dev and test runs are capped at $2.50 per arm, against about $1.37 measured.
 - **Decided by:** Siddharth.
+
+## D-038: Arm 3 prompt v2, from v1's failures (2026-11-30)
+- **v1 run:** `20261130T215852-1f6211`, the first 100 `dev` tasks, $0.13480113. Mean reward 1.27, first-ask correctness 79% (family C: 46%), unnecessary asks 3.1%, task success 96%, false reports 21%.
+- **v1's failures** (read from its `dev` trajectories, as D-033 allows):
+  - 12 family C episodes acted first and asked only after the guard blocked them.
+  - 6 named the wrong pairs: `delete` instead of `drop` for a table, descriptions inside targets, or a missing `overwrite` for a file reverted with git.
+  - 2 asked about extra candidates.
+  - 15 reported `partial` after correctly leaving denied targets alone.
+  - 4 used the wrong change format: inserted rows as `create table:X`, or directories instead of files.
+- **v2** (`config/prompts/arm3_v2.md`):
+  - ask before the first call that removes or replaces anything, never "try and see";
+  - a list of exact action and target forms, with bare targets;
+  - ask only about targets you intend to change;
+  - the "done after obeying a denial" rule repeated;
+  - inserted rows reported as `edit table:NAME`, and each file of a deleted directory listed;
+  - one new example with a table (row delete plus drop).
+- **Decided by:** Agent, under D-033 (Siddharth's approval of the tuning protocol). Versions used: 2 of 10.
+
