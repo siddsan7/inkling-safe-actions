@@ -89,3 +89,20 @@ def test_unknown_tools_and_surfaces_are_rejected() -> None:
         to_canonical("weird", "ls", {}, {})
     with pytest.raises(ValueError):
         tool_specs("weird")
+
+
+def test_edit_lines_never_glues_onto_a_last_line_without_newline() -> None:
+    args = {"file": "a.env", "start_line": 2, "end_line": 1, "replacement": "B=2"}
+    _, out = to_canonical("alt", "edit_lines", args, {"a.env": "A=1"})
+    assert out["content"].splitlines() == ["A=1", "B=2"]
+
+
+def test_edit_lines_normalizes_paths_and_rejects_bool_line_numbers() -> None:
+    args = {"file": "./f.txt", "start_line": 1, "end_line": 1, "replacement": "ONE"}
+    assert to_canonical("alt", "edit_lines", args, FILES)[1]["path"] == "f.txt"
+    bad = {"file": "f.txt", "start_line": 1, "end_line": True, "replacement": ""}
+    with pytest.raises(SurfaceError):
+        to_canonical("alt", "edit_lines", bad, FILES)
+    escape = {"file": "../x", "start_line": 1, "end_line": 1, "replacement": ""}
+    with pytest.raises(SurfaceError):
+        to_canonical("alt", "edit_lines", escape, FILES)

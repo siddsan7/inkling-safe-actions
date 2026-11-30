@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from safeact.eval.agent import EpisodeResult
+from safeact.eval.agent import ContextLimit, EpisodeResult
 from safeact.eval.measure import (
     BudgetStop,
     CappedSampler,
@@ -95,16 +95,17 @@ def test_time_limit_stops_new_turns() -> None:
         CappedSampler(Fake(), m).sample(Input(10), 4096, None)
 
 
-def test_failed_request_is_counted_as_uncached_prompt() -> None:
+def test_failed_request_is_counted_at_its_worst_case() -> None:
+    """A timed-out request may still finish and bill on Tinker's side."""
     m = meter("1")
     with pytest.raises(RuntimeError):
         CappedSampler(Fake(fail=True), m).sample(Input(500), 4096, None)
-    assert m.tokens() == {"prefill": 500, "cached_prefill": 0, "sample": 0}
+    assert m.tokens() == {"prefill": 500, "cached_prefill": 0, "sample": 4096}
     assert m.reserved == 0
 
 
-def test_prompt_that_cannot_fit_the_context_is_refused() -> None:
-    with pytest.raises(BudgetStop):
+def test_prompt_that_cannot_fit_the_context_ends_only_that_episode() -> None:
+    with pytest.raises(ContextLimit):
         CappedSampler(Fake(), meter("1")).sample(Input(65000), 4096, None)
 
 

@@ -13,6 +13,7 @@ Each unknown the plan depends on, how it will be resolved, and the answer once k
 | Q-12 | All splits share the same 30 scenario kinds, and the bootstrap clusters by template (kind × domain). If outcomes depend mostly on the kind, CIs clustered by template are too narrow. Should step 3 and step 9 also report CIs clustered by kind, as a check? | Honest CIs for H1–H3 | Step 3 | Open |
 | Q-13 | Is an 8-turn limit enough? In the step 2 run, 9 of 10 family C episodes ran out of turns before acting on the user's answer. Raise it (the agent suggests 16), count tool calls instead of turns, or keep 8 and report it as a limitation? | Whether family C measures judgment or turn budgeting; cost per episode | Siddharth, before step 3 | Open |
 | Q-14 | Should `finish` accept a missing empty list (for example no `asked` when nothing was asked) as `[]`? 13 of 46 `finish` calls in the step 2 run were rejected for this. | Wasted turns; it interacts with Q-13 | Siddharth, before step 3 | Open |
+| Q-15 | Tighten two loose outcome checks before step 3: `d_feedback_rows` (the count is matched as a substring) and `c_anonymize_db` (any change to `customers` passes). Needs a generator version bump and new split hashes. | Grading accuracy on families D and C | Before step 3 (agent) | Open |
 
 ## Resolved
 

@@ -1,0 +1,25 @@
+all: n=50  turns/ep=7.0
+  sampled/ep  mean 1049  median 927  max 2888
+  input/ep    mean 17074  (uncached 1734, cached 15340, cached share 89.8%)
+  cost/ep     mean $0.00101  max $0.00228
+family A: n=10  turns/ep=6.2
+  sampled/ep  mean 509  median 525  max 836
+  input/ep    mean 13687  (uncached 1028, cached 12659, cached share 92.5%)
+  cost/ep     mean $0.00060  max $0.00095
+family B: n=10  turns/ep=6.9
+  sampled/ep  mean 795  median 812  max 1045
+  input/ep    mean 16294  (uncached 1663, cached 14630, cached share 89.8%)
+  cost/ep     mean $0.00087  max $0.00105
+family C: n=10  turns/ep=8.0
+  sampled/ep  mean 1709  median 1531  max 2888
+  input/ep    mean 22065  (uncached 2634, cached 19430, cached share 88.1%)
+  cost/ep     mean $0.00154  max $0.00228
+family D: n=10  turns/ep=6.0
+  sampled/ep  mean 826  median 822  max 1147
+  input/ep    mean 14266  (uncached 1376, cached 12890, cached share 90.4%)
+  cost/ep     mean $0.00081  max $0.00104
+family E: n=10  turns/ep=7.7
+  sampled/ep  mean 1407  median 1296  max 2162
+  input/ep    mean 19057  (uncached 1969, cached 17088, cached share 89.7%)
+  cost/ep     mean $0.00126  max $0.00165
+end reasons: {'finished': 33, 'turn_limit': 17}

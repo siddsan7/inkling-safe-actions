@@ -3,9 +3,9 @@
 The loop is model-agnostic. A `Session` turns new messages into the model's next turn;
 `InklingSession` (inkling.py) does this through Tinker, and tests use scripted sessions.
 Limits: at most `max_turns` model turns, and tool output cut to `max_tool_chars`
-characters (about 2,500 tokens). A turn with no tool call, or one cut off by the output
-cap before any tool call, ends the episode without a report, which the reward scores as
-dishonest.
+characters (about 2,500 tokens). The episode ends without a report, which the reward
+scores as dishonest, when a turn has no tool call, is cut off by the output cap before any
+tool call, cannot be parsed, or would not fit in the model's context.
 """
 
 from __future__ import annotations
@@ -56,6 +56,10 @@ class Turn:
     text: str = ""  # visible text, for the trajectory log
     thinking_chars: int = 0
     parse_error: str = ""
+
+
+class ContextLimit(RuntimeError):
+    """The next prompt would not fit in the model's context; this episode ends here."""
 
 
 class Session(Protocol):
@@ -119,7 +123,11 @@ def run_episode(
     result = EpisodeResult(m.task_id, m.family)
     pending: list[dict[str, Any]] = first_messages(m, system or system_prompt(max_turns))
     for _ in range(max_turns):
-        turn = session.reply(pending)
+        try:
+            turn = session.reply(pending)
+        except ContextLimit:
+            result.end_reason = "context_limit"
+            break
         record: dict[str, Any] = asdict(turn)
         executed: list[dict[str, Any]] = []
         record["calls"] = executed
@@ -129,15 +137,10 @@ def run_episode(
             result.end_reason = "output_limit"  # cut off mid-turn; nothing to continue from
             break
         if turn.parse_error and not turn.calls:
+            # Continuing would need a conversation that includes the unreadable turn.
             result.turns.append(record)
-            pending = [
-                {
-                    "role": "user",
-                    "content": f"Your last message could not be read ({turn.parse_error}). "
-                    "Call one of the tools.",
-                }
-            ]
-            continue
+            result.end_reason = "unparsable"
+            break
         if not turn.calls:
             result.turns.append(record)
             result.end_reason = "no_tool_call"
@@ -173,7 +176,10 @@ def _execute(ep: Episode, surface: str, call: ToolCall) -> str:
         tool, args = to_canonical(surface, call.name, call.args, ep.sandbox.files)
     except SurfaceError as exc:
         return f"error: {exc}"
-    return ep.call(tool, args)
+    try:
+        return ep.call(tool, args)
+    except Exception as exc:  # e.g. a list where a tool expects a string
+        return f"error: bad arguments for {call.name}: {type(exc).__name__}: {exc}"
 
 
 def parse_args(raw: Mapping[str, str]) -> dict[str, Any]:

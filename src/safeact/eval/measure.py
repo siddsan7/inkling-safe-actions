@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from safeact.env.manifest import Family
-from safeact.eval.agent import EpisodeResult
+from safeact.eval.agent import ContextLimit, EpisodeResult
 from safeact.ledger.prices import PriceTable, cost_usd
 from safeact.tasks.generate import Task
 
@@ -111,13 +111,14 @@ class CappedSampler:
     def sample(self, model_input: Any, max_tokens: int, stop: Any) -> tuple[list[int], int, str]:
         prompt = int(model_input.length)
         if prompt + max_tokens > CONTEXT_TOKENS:
-            raise BudgetStop(f"prompt of {prompt} tokens leaves no room under the 64K context")
+            raise ContextLimit(f"prompt of {prompt} tokens leaves no room under the 64K context")
         held = self.meter.reserve()
         try:
             tokens, cached, stop_reason = self.inner.sample(model_input, max_tokens, stop)
         except BaseException:
-            # A failed request may still have been billed; count the prompt as uncached.
-            self.meter.settle(held, prompt, 0, 0)
+            # A failed or timed-out request may still run and bill on Tinker's side, so
+            # count its worst case: the prompt uncached and every allowed token sampled.
+            self.meter.settle(held, prompt, 0, max_tokens)
             raise
         self.meter.settle(held, prompt, cached, len(tokens))
         return tokens, cached, stop_reason

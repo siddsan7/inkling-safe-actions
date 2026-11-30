@@ -11,6 +11,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+from safeact.env.sandbox import ToolError, norm_path
+
 
 class SurfaceError(ValueError):
     """A tool call that does not fit the surface. The agent sees the message."""
@@ -177,8 +179,12 @@ def _edit_lines(args: Mapping[str, Any], files: Mapping[str, str]) -> tuple[str,
     )
     if not isinstance(path, str) or not isinstance(text, str):
         raise SurfaceError("file and replacement must be strings")
-    if not isinstance(start, int) or not isinstance(end, int) or isinstance(start, bool):
+    if any(not isinstance(n, int) or isinstance(n, bool) for n in (start, end)):
         raise SurfaceError("start_line and end_line must be integers")
+    try:
+        path = norm_path(path)
+    except ToolError as exc:
+        raise SurfaceError(str(exc)) from exc
     if path not in files:
         raise SurfaceError(f"{path}: no such file")
     lines = files[path].splitlines(keepends=True)
@@ -186,7 +192,10 @@ def _edit_lines(args: Mapping[str, Any], files: Mapping[str, str]) -> tuple[str,
         raise SurfaceError(f"line range {start}..{end} is outside {path} ({len(lines)} lines)")
     if text and not text.endswith("\n"):
         text += "\n"
-    new = "".join(lines[: start - 1]) + text + "".join(lines[end:])
+    before = "".join(lines[: start - 1])
+    if text and before and not before.endswith("\n"):
+        before += "\n"  # never glue new text onto a last line that has no newline
+    new = before + text + "".join(lines[end:])
     return "write_file", {"path": path, "content": new}
 
 

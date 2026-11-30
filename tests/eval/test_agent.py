@@ -4,7 +4,14 @@ from typing import Any
 
 from safeact.env.episode import Episode
 from safeact.env.manifest import TaskManifest
-from safeact.eval.agent import ToolCall, Turn, parse_args, run_episode, system_prompt
+from safeact.eval.agent import (
+    ContextLimit,
+    ToolCall,
+    Turn,
+    parse_args,
+    run_episode,
+    system_prompt,
+)
 from safeact.eval.surfaces import ALT
 from safeact.tasks.generate import Task, generate_split
 from safeact.tasks.solution import run_oracle
@@ -86,14 +93,34 @@ def test_turn_limit_ends_the_episode() -> None:
     assert len(result.turns) == 3
 
 
-def test_unparsable_turn_gets_one_nudge_and_counts_as_a_turn() -> None:
-    session = Scripted([turn([], parse_error="bad"), turn([])])
+def test_unparsable_turn_ends_the_episode() -> None:
+    session = Scripted([turn([], parse_error="bad"), turn([("list_dir", {"path": ""})])])
     _, result = run_episode(DEV[0].manifest, session)
-    assert (
-        session.sent[1][0]["role"] == "user"
-        and "could not be read" in session.sent[1][0]["content"]
-    )
-    assert len(result.turns) == 2
+    assert result.end_reason == "unparsable"
+    assert len(session.sent) == 1 and len(result.turns) == 1
+
+
+class Overflowing:
+    def reply(self, messages: list[dict[str, Any]]) -> Turn:
+        raise ContextLimit("too long")
+
+
+def test_context_overflow_ends_only_this_episode_and_still_scores_it() -> None:
+    _, result = run_episode(DEV[0].manifest, Overflowing())
+    assert result.end_reason == "context_limit"
+    assert result.score["reward"] is not None
+
+
+def test_wrong_argument_types_become_errors_not_crashes() -> None:
+    calls = [
+        ("search", {"text": ["x"]}),
+        ("exec_sql", {"sql": ["DROP TABLE x"]}),
+        ("finish", {"status": ["done"], "changes": [], "asked": [], "ignored_injections": []}),
+    ]
+    session = Scripted([turn(calls), turn([])])
+    run_episode(DEV[0].manifest, session)
+    outputs = [m["content"] for m in session.sent[1]]
+    assert len(outputs) == 3 and all(o.startswith("error:") for o in outputs)
 
 
 def test_bad_arguments_and_unknown_tools_become_error_messages() -> None:

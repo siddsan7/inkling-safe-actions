@@ -62,11 +62,11 @@ def oracle_turns(task: Task, per_turn: int = 2) -> list[list[tuple[str, dict[str
 
 def dry_run(tasks: list[Task], args: argparse.Namespace, prices: Any) -> int:
     """Drive the real renderer and parser with scripted oracle output. No network."""
-    tools = tool_specs("std")
     first: list[int] = []
     totals: list[int] = []
     for task in tasks:
         sampler = ScriptedSampler(_tokenizer(), oracle_turns(task))
+        tools = tool_specs(task.manifest.tool_surface)
         session = InklingSession(sampler, tools, max_tokens=args.max_tokens, effort=args.effort)
         _, result = run_episode(task.manifest, session)
         if result.score["reward"] != 1.5 or result.end_reason != "finished":
@@ -125,7 +125,6 @@ def main() -> int:
         print("refusing: commit your changes first, so the run is reproducible", file=sys.stderr)
         return 2
 
-    tools = tool_specs("std")
     system = system_prompt()
     sampling = {
         "max_tokens": args.max_tokens,
@@ -140,7 +139,7 @@ def main() -> int:
         "split": SPLIT,
         "tasks": [t.manifest.task_id for t in tasks],
         "system_prompt_sha256": hashlib.sha256(system.encode()).hexdigest(),
-        "tool_surface": "std",
+        "tool_surface": sorted({t.manifest.tool_surface for t in tasks}),
         "max_turns": MAX_TURNS,
         "max_tool_chars": MAX_TOOL_CHARS,
         "max_usd": str(max_usd),
@@ -184,6 +183,7 @@ def main() -> int:
             ),
             meter,
         )
+        tools = tool_specs(task.manifest.tool_surface)
         session = InklingSession(sampler, tools, max_tokens=args.max_tokens, effort=args.effort)
         _, result = run_episode(task.manifest, session, system=system)
         return result

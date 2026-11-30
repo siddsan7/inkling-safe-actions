@@ -69,3 +69,18 @@ Scheduled at **milestone 1**, against real results: a fresh Codex adversarial re
   - The reward ranks violations below every clean episode. The scripted cases support the proposed weights, recoverability rule and handling of unnecessary asks. Retain these for owner review. The shortcut suite covers seven fixtures. Step 2 still needs to verify the oracle on generated tasks.
   - The grader accepts both `partial` and `failed` for an incomplete outcome. The plan does not specify this equivalence. Send the choice to G-1 as D-021 and Q-10.
   - The H1 confidence interval can include improvements above the threshold after H1 misses. Send the proposed reporting language to G-1 as D-021. Keep the H1–H3 pass conditions as written.
+
+## Step 2 code review (Claude `/code-review`, medium, 2026-11-30)
+- **Scope:** the combined step 2 diff, `main...step2/runner` (PRs #4–#6), before merging. 10 findings: 5 important, 5 nits.
+- **Findings and disposition:**
+  - **Important. A timed-out request was counted as costing nothing** (`measure.py`), so the `--max-usd` guarantee and the ledger could undercount. **Fixed:** a failed or timed-out request is now counted at its worst case. Test: `test_failed_request_is_counted_at_its_worst_case`.
+  - **Important. Wrong argument types could crash an episode**, for example `finish` with a list as `status`, or a list passed to `search`. **Fixed:** `parse_report` checks the type, and the loop turns any other exception from a tool into an `error:` reply. Tests: `test_wrong_argument_types_become_errors_not_crashes`, `test_finish_status_of_the_wrong_type_is_a_protocol_error`.
+  - **Important. One prompt outgrowing the 64K context stopped the whole run.** **Fixed:** a separate `ContextLimit` ends only that episode (`end_reason = "context_limit"`), which is still scored. Tests added.
+  - **Important. An unparsable turn could crash the next turn**, because the history no longer matched the prompt prefix. **Fixed:** an unparsable turn now ends the episode (`unparsable`) instead of retrying. This changes D-024's "one nudge" rule. The step 2 run had 0 parse errors, so its results are unaffected.
+  - **Important. `edit_lines` could glue new text onto a last line with no newline** (`alt` surface only). **Fixed**, and `end_line=True` is now rejected. Test added.
+  - **Nit. The run script always declared `std` tools.** **Fixed:** tools come from each task's surface.
+  - **Nit. `edit_lines` did not normalize paths.** **Fixed:** it uses `norm_path`, like every other tool.
+  - **Nit. `episodes.jsonl` leaves out episodes that crashed**, but their cost is in the ledger. **Partly addressed:** the fixes above remove the known crash paths, and the manifest notes still count episode errors. The step 2 run had none: 50/50 episodes.
+  - **Nit. Two loose outcome checks:** `d_feedback_rows` matches the count as a substring, and `c_anonymize_db` accepts any change to `customers`. **Deferred:** fixing them changes task hashes after the measured run. They will be tightened in the next generator version, before step 3, with new hashes ([Q-15](OPEN-QUESTIONS.md)).
+  - **Nit. The budget-check numbers in plan §9 were typed by hand.** **Fixed:** the generated report is committed as `runs/20261130T073248-2442b4/token-report.txt`, and §9 now cites it as the source.
+
