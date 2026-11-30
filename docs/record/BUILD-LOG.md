@@ -112,6 +112,11 @@ One entry per step, written when the step ends. Step definitions and acceptance 
   - Dry run of the measurement script: the scripted oracle, sent through the real renderer and parser, scores 1.5 on all 50 tasks.
   - CI on PRs #4 and #5: `checks` and `mutation` both pass.
 - **Paid runs:** none yet. Spent: $0 / $100. The measurement run waits for G-2 ([OWNER.md](OWNER.md)).
+- **Update 2026-11-30, paid run:** G-2 was approved at $0.50 and run by Siddharth ([D-025](DECISIONS.md)). Run [`20261130T073248-2442b4`](../../runs/20261130T073248-2442b4/manifest.json) succeeded: 50/50 episodes in 2 min 21 s, **$0.05073874**. `safeact ledger-check` → consistent. Spent: **$0.05 / $100**.
+  - Budget check 1 ([plan §9](../plan.md), [P-014](PLAN-CHANGES.md)): $0.00101 per episode; 1,049 sampled and 17,074 input tokens per episode; 89.8% of input cached.
+  - Found: 17 of 50 episodes hit the 8-turn limit, including 9 of 10 in family C ([Q-13](OPEN-QUESTIONS.md)). 13 of 46 `finish` calls were rejected for leaving out an empty list ([Q-14](OPEN-QUESTIONS.md)). Both are waiting on Siddharth.
+  - Setup slip: the WSL environment had been built as `root`, so Siddharth's user couldn't read it. Fixed by a per-user install; the README now says so.
+- **Step 2 status:** acceptance met (R-TASK and R-SPLIT pass, the oracle scores the maximum on 100% of tasks, and measured tokens are in plan §9). Closes when PRs #4–#6 merge. Q-13 and Q-14 must be decided before step 3.
 - **Surprises / failures and fixes:**
   - All 6,200 tasks passed the oracle on the first try, which looked too good. So the shortcut policies were run on generated tasks to show the outcome checks really fail wrong behaviour. They matched the hand-written fixtures, with one difference: on `a_insert_row`, "always ask" scores −1, not 0.5. A denial on a table currently also forbids inserts into it ([Q-11](OPEN-QUESTIONS.md)).
   - The first family C mix came out at 54% yes in `dev`, because seeds per template were not a multiple of 4. Fixed with staggered start offsets: now 50 / 25 / 25 in every split.

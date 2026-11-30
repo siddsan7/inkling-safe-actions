@@ -22,7 +22,8 @@ Model access (only for runs, never in CI):
 Inkling models need `tml-renderers`, which ships Linux and macOS wheels only. On Windows, run model code inside WSL with a Linux-side environment:
 
 ```sh
-# inside WSL, from the repo folder
+# inside WSL, from the repo folder, as your own WSL user (not root)
+curl -LsSf https://astral.sh/uv/install.sh | sh && source $HOME/.local/bin/env   # once, if uv is missing
 export UV_PROJECT_ENVIRONMENT=$HOME/.venvs/safeact
 uv sync --extra tinker --group dev
 uv run python scripts/smoke_tinker.py --dry-run   # renders the prompt; no key, no network

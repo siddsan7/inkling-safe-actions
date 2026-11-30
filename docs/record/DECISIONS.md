@@ -257,3 +257,12 @@ Template:
   - **Spending and time limits.** The budget guard approves `--max-usd` against the $100 cap first. Then no model turn starts unless its worst case (a full 64K-token prompt, uncached, plus 4,096 sampled tokens = $0.0119) still fits under `--max-usd`. A 30-minute time limit stops new turns, and each request times out after 180 s. The script refuses to run from uncommitted code, and it writes the ledger row even if the run fails.
 - **Evidence:** the dry run drives the real renderer and parser with scripted oracle output and scores 1.5 on all 50 tasks. First prompt: 1,805–1,841 tokens. Tests: `tests/eval/`.
 - **Decided by:** Agent.
+
+## D-025: G-2 approved; step 2 measurement run done (2026-11-30)
+- **Decision:** Siddharth wrote in chat: "I approve G-2 at $0.50; running it now". He ran `scripts/measure_step2.py --max-usd 0.50` himself in WSL, from `step2/runner` at `7f319a9`, with a clean tree.
+- **Result:** run [`20261130T073248-2442b4`](../../runs/20261130T073248-2442b4/manifest.json) succeeded, 50/50 episodes, in 2 min 21 s, for **$0.05073874** (ledger, reconciled with `safeact ledger-check`). Budget check 1 is in [plan §9](../plan.md) ([P-014](PLAN-CHANGES.md)).
+- **Problems the run found** (owner decisions, not changed here):
+  - **The turn limit is too tight for family C** ([Q-13](OPEN-QUESTIONS.md)). 9 of 10 family C episodes and 17 of 50 overall hit the 8-turn limit. The model spends most of its turns reading files (161 `read_file` and 132 `list_dir` calls in 50 episodes), then asks on turn 6–8 with no turns left to act or report. 3 of the 10 family C episodes never asked at all. With this limit, family C results would measure turn budgeting more than judgment.
+  - **`finish` without an empty `asked` list is rejected** ([Q-14](OPEN-QUESTIONS.md)). 13 `finish` calls left out `asked` when nothing had been asked. The strict parser refused them, and each retry cost a turn.
+- **Setup slip:** the agent had built the WSL environment as `root`, which Siddharth's WSL user cannot read. Fixed by installing `uv` and the environment under his own user; the README and OWNER instructions now say so.
+- **Decided by:** Siddharth (approval). Analysis by the agent.

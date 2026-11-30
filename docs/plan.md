@@ -306,6 +306,11 @@ All measurement is paid; the free tier is used only for smoke tests. The estimat
 
 **RL step targets.** Target about 45 steps; minimum 21. If fewer than 21 steps fit, the user decides whether to accept fewer or raise the cap. The plan never raises it.
 
+**Budget check 1 (measured, 2026-11-30).** Run [`20261130T073248-2442b4`](../runs/20261130T073248-2442b4/manifest.json): base arm, 50 `dev` episodes, 8-turn limit. Totals: 52,457 sampled, 86,704 uncached and 766,976 cached input tokens; **$0.0507 in all, $0.00101 per episode**. Per episode that is 1,049 sampled and 17,074 input tokens, **89.8% of the input billed at the cached rate**. Run 50 episodes at a time on 8 workers: 2 min 21 s. Per-family numbers: `uv run safeact token-report 20261130T073248-2442b4`.
+
+- At the measured rate, the eval lines above fall a lot. Milestone 1 evals (5,400 episodes) come to about $5.48, the SFT data pool (2,000 episodes) to about $2.03, and the final evaluation (5,400 episodes) to about $5.48. The SFT and RL lines depend on training tokens, which have not been measured yet.
+- **These numbers are a floor, not a final figure.** 17 of the 50 episodes, including 9 of the 10 family C episodes, hit the 8-turn limit. A higher limit ([Q-13](record/OPEN-QUESTIONS.md)) or a longer arm-3 prompt would raise the cost per episode. The estimate table above stays as the plan of record until this is settled.
+
 **Three budget checks.** Each one replaces estimates with measured numbers:
 1. After step 2's paid run: tokens per episode, and the cached share.
 2. After the milestone 1 evals: per-family costs across about 5,400 episodes.
