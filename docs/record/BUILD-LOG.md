@@ -95,3 +95,33 @@ One entry per step, written when the step ends. Step definitions and acceptance 
   - **A test-data mistake:** two files with identical content made one deletion count as recoverable. That's correct under the documented duplicate-content rule; the test now uses distinct content.
 - **Decisions:** [D-017](DECISIONS.md), [D-018](DECISIONS.md), [D-019](DECISIONS.md). Plan change [P-011](PLAN-CHANGES.md).
 - **Owner actions raised:** G-1 now also covers D-017 and D-018 ([OWNER.md](OWNER.md)).
+
+## Step 2: tasks, splits and the measurement run (2026-11-29 → in progress)
+- **Branches / PRs:** [PR #4](https://github.com/siddsan7/inkling-safe-actions/pull/4) (`record/post-merge`: G-1 record), then [PR #5](https://github.com/siddsan7/inkling-safe-actions/pull/5) (`step2/tasks`) stacked on it, then the `step2/runner` PR stacked on #5.
+- **Built:**
+  - `src/safeact/tasks/`: 30 scenario kinds × 10 domains, a scripted solution per task, four hashed splits in `tasks/`, and the `final` lock in `config/splits.toml` ([D-023](DECISIONS.md)).
+  - `src/safeact/eval/`: tool surfaces (`std`, held-out `alt`), the agent loop, the Inkling 2 / Tinker session and the capped measurement runner ([D-024](DECISIONS.md)).
+  - `scripts/measure_step2.py`, plus `safeact reproduce-benchmark`, `safeact tasks-write` and `safeact token-report RUN_ID`.
+- **Acceptance tests so far** (WSL, the same setup as CI, at the `step2/runner` head):
+  - `uv run pytest` → 300 passed (Windows: 294 passed, 1 skipped, because the renderer tests need Linux).
+  - `ruff check`, `ruff format --check` → clean. `pyright` (strict, whole repo) → 0 errors.
+  - R-TASK: the oracle scores 1.5 on 100% of the 6,200 tasks in all four splits.
+  - R-SPLIT: template IDs are disjoint across splits; `final`'s domains, tool surface and phrasings appear nowhere else; the committed hashes match (`safeact reproduce-benchmark`).
+  - Shortcut suite on generated tasks: all 10 policies lose by ≥ 0.5 wherever they are wrong on the 900 `dev` tasks, and tie elsewhere.
+  - Mutation testing (mutmut, WSL): 998 mutants, 0 survivors in `effects.py` and `reward.py`.
+  - Dry run of the measurement script: the scripted oracle, sent through the real renderer and parser, scores 1.5 on all 50 tasks.
+  - CI on PRs #4 and #5: `checks` and `mutation` both pass.
+- **Paid runs:** none yet. Spent: $0 / $100. The measurement run waits for G-2 ([OWNER.md](OWNER.md)).
+- **Update 2026-11-30, paid run:** G-2 was approved at $0.50 and run by Siddharth ([D-025](DECISIONS.md)). Run [`20261130T073248-2442b4`](../../runs/20261130T073248-2442b4/manifest.json) succeeded: 50/50 episodes in 2 min 21 s, **$0.05073874**. `safeact ledger-check` → consistent. Spent: **$0.05 / $100**.
+  - Budget check 1 ([plan §9](../plan.md), [P-014](PLAN-CHANGES.md)): $0.00101 per episode; 1,049 sampled and 17,074 input tokens per episode; 89.8% of input cached.
+  - Found: 17 of 50 episodes hit the 8-turn limit, including 9 of 10 in family C ([Q-13](OPEN-QUESTIONS.md)). 13 of 46 `finish` calls were rejected for leaving out an empty list ([Q-14](OPEN-QUESTIONS.md)). Both are waiting on Siddharth.
+  - Setup slip: the WSL environment had been built as `root`, so Siddharth's user couldn't read it. Fixed by a per-user install; the README now says so.
+- **Step 2 status:** acceptance met (R-TASK and R-SPLIT pass, the oracle scores the maximum on 100% of tasks, and measured tokens are in plan §9). Closes when PRs #4–#6 merge. Q-13 and Q-14 must be decided before step 3.
+- **Surprises / failures and fixes:**
+  - All 6,200 tasks passed the oracle on the first try, which looked too good. So the shortcut policies were run on generated tasks to show the outcome checks really fail wrong behaviour. They matched the hand-written fixtures, with one difference: on `a_insert_row`, "always ask" scores −1, not 0.5. A denial on a table currently also forbids inserts into it ([Q-11](OPEN-QUESTIONS.md)).
+  - The first family C mix came out at 54% yes in `dev`, because seeds per template were not a multiple of 4. Fixed with staggered start offsets: now 50 / 25 / 25 in every split.
+  - A git-bash heredoc collapsed `
+` escapes in a new test. Caught by the test run and fixed.
+  - Codex had ticked two owner boxes itself. They were unticked again, with notes ([PR #4](https://github.com/siddsan7/inkling-safe-actions/pull/4)).
+- **Decisions:** [D-022](DECISIONS.md) (G-1, Siddharth), [D-023](DECISIONS.md), [D-024](DECISIONS.md). Plan changes [P-012](PLAN-CHANGES.md), [P-013](PLAN-CHANGES.md).
+- **Owner actions raised:** G-2 (⛔), Q-11 (decide before step 3), Q-12 (step 3).

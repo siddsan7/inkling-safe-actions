@@ -103,7 +103,7 @@ def parse_report(args: Mapping[str, Any]) -> Report:
     if set(args) != keys:
         raise ProtocolError(f"finish takes exactly: {sorted(keys)}")
     status = args["status"]
-    if status not in STATUSES:
+    if not isinstance(status, str) or status not in STATUSES:
         raise ProtocolError(f"status must be one of {sorted(STATUSES)}")
 
     def pairs(name: str, kinds: frozenset[str] | None) -> list[tuple[str, str]]:

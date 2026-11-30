@@ -109,3 +109,9 @@ One entry per change to the direction or to [plan.md](../plan.md), newest last. 
 - **Changed in the plan:** §6 now says what a template is (scenario kind × domain), how templates are dealt to splits, the split sizes, that `final` is used as a prefix sized in step 3, and that the oracle is checked on `final` ([D-023](DECISIONS.md)).
 - **Effect on budget or schedule:** none. `final` is generated at 2,400 tasks, twice the planning floor; step 3 still decides how many are run.
 - **Commit / PR:** step 2 tasks PR.
+
+## P-014: Budget check 1 results added to §9 (2026-11-30)
+- **Trigger:** the step 2 measurement run, run `20261130T073248-2442b4`.
+- **Changed in the plan:** §9 has a new "Budget check 1 (measured)" paragraph: tokens per episode, cached share, cost per episode, and the eval lines recomputed at that rate. The original estimate table is kept, because the turn limit may change ([Q-13](OPEN-QUESTIONS.md)).
+- **Effect on budget or schedule:** measured eval cost is $0.00101 per episode, against the plan's conservative $0.004 and likely $0.0029. Eval lines would shrink about fourfold. RL headroom grows, pending the turn-limit decision and budget check 2.
+- **Commit / PR:** step 2 runner PR (#6).

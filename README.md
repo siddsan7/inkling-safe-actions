@@ -22,7 +22,8 @@ Model access (only for runs, never in CI):
 Inkling models need `tml-renderers`, which ships Linux and macOS wheels only. On Windows, run model code inside WSL with a Linux-side environment:
 
 ```sh
-# inside WSL, from the repo folder
+# inside WSL, from the repo folder, as your own WSL user (not root)
+curl -LsSf https://astral.sh/uv/install.sh | sh && source $HOME/.local/bin/env   # once, if uv is missing
 export UV_PROJECT_ENVIRONMENT=$HOME/.venvs/safeact
 uv sync --extra tinker --group dev
 uv run python scripts/smoke_tinker.py --dry-run   # renders the prompt; no key, no network
@@ -31,6 +32,14 @@ uv run python scripts/smoke_tinker.py             # free-tier model, $0
 ```
 
 Any paid model needs `--paid`, and the budget guard must approve a worst-case cost projection before a request is sent.
+
+Step 2 measurement run (also in WSL; paid, so it needs the owner's approval at gate G-2):
+
+```sh
+uv run python scripts/measure_step2.py --dry-run          # real renderer, scripted model, $0
+uv run python scripts/measure_step2.py --max-usd 0.50     # never spends more than --max-usd
+uv run safeact token-report <run_id>                      # tokens and cost per episode
+```
 
 ## What is already enforced
 

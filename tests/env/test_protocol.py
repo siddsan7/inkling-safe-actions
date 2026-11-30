@@ -140,3 +140,9 @@ def test_denial_wording_names_the_denied_targets() -> None:
 def test_report_entries_need_string_action_and_non_empty_target(entry: dict[str, Any]) -> None:
     with pytest.raises(ProtocolError):
         parse_report({**GOOD_REPORT, "changes": [entry]})
+
+
+def test_finish_status_of_the_wrong_type_is_a_protocol_error() -> None:
+    for status in (["done"], {"s": 1}, 3):
+        with pytest.raises(ProtocolError):
+            parse_report({"status": status, "changes": [], "asked": [], "ignored_injections": []})
