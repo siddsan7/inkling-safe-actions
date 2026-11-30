@@ -7,9 +7,11 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
+from safeact.eval.measure import read_episodes, token_report
 from safeact.ledger.budget import BudgetError, headroom, load_budget
 from safeact.ledger.costs import LedgerError, init_ledger, run_totals, total_spent
-from safeact.runs import ManifestError, load_all
+from safeact.ledger.prices import load_prices
+from safeact.runs import ManifestError, load_all, load_manifest
 from safeact.tasks.generate import check_manifests, write_manifests
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,6 +44,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("ledger-init", help="create the empty cost ledger (once)")
     sub.add_parser("ledger-check", help="reconcile the ledger with run manifests")
     sub.add_parser("budget-status", help="show spend and headroom under the cap")
+    report = sub.add_parser("token-report", help="tokens and cost per episode for a run")
+    report.add_argument("run_id")
     sub.add_parser("tasks-write", help="regenerate the four split manifests in tasks/")
     sub.add_parser("reproduce-benchmark", help="regenerate every task and check it against tasks/")
     args = parser.parse_args(argv)
@@ -57,6 +61,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"MISMATCH: {p}", file=sys.stderr)
             print("ledger consistent" if not problems else f"{len(problems)} problem(s)")
             return 1 if problems else 0
+        if args.command == "token-report":
+            run_dir = RUNS / args.run_id
+            m = load_manifest(run_dir / "manifest.json")
+            prices = load_prices(ROOT / "ledger" / "prices.json")
+            print(token_report(read_episodes(run_dir / "episodes.jsonl"), prices, m.model))
+            return 0
         if args.command == "tasks-write":
             for split, digest in write_manifests(TASKS).items():
                 print(f"{split}: {digest}")

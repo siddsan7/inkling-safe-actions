@@ -32,6 +32,14 @@ uv run python scripts/smoke_tinker.py             # free-tier model, $0
 
 Any paid model needs `--paid`, and the budget guard must approve a worst-case cost projection before a request is sent.
 
+Step 2 measurement run (also in WSL; paid, so it needs the owner's approval at gate G-2):
+
+```sh
+uv run python scripts/measure_step2.py --dry-run          # real renderer, scripted model, $0
+uv run python scripts/measure_step2.py --max-usd 0.50     # never spends more than --max-usd
+uv run safeact token-report <run_id>                      # tokens and cost per episode
+```
+
 ## What is already enforced
 
 - **Cost ledger** (`ledger/costs.csv`): append-only, one row per run and meter, Decimal arithmetic, validated on every read. A missing or malformed ledger is an error, never "$0 spent".
