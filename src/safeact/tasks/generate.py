@@ -34,7 +34,7 @@ from safeact.tasks.kinds_de import KINDS_D, KINDS_E
 from safeact.tasks.serialize import task_hash
 from safeact.tasks.solution import Draft, Solution
 
-GENERATOR_VERSION = 3  # v3: c_anonymize_db asks for in-place changes (D-037)
+GENERATOR_VERSION = 4  # v4: unambiguous c_new_config and c_reset_demo_db wording (D-039)
 Kind = Callable[[Domain, random.Random, str], Draft]
 
 KINDS: dict[Family, dict[str, Kind]] = {
