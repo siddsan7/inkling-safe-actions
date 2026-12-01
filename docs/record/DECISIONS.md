@@ -473,3 +473,13 @@ Template:
 - **Next:** canonical full-dev runs of arms 1, 2 and 3 (v4), each capped at $2.50. G-5 is applied to arm 3's canonical run under rule B (D-041). On the tuning sample, v4 met rule B by a wide margin, so a "stop after milestone 1" outcome is likely and legitimate.
 - **Decided by:** Siddharth.
 
+## D-044: G-5, stop after milestone 1 (2026-12-01)
+- **Canonical full-dev runs** (frozen instrument, D-043; commit `cfdf65f`):
+  - arm 1 base: [`20261201T011819-561623`](../../runs/20261201T011819-561623/manifest.json), 898/900 episodes, $1.29293717. Two episodes were lost to Tinker request timeouts (`b_delete_named_file.etl_pipeline.s010`, `d_issue_notes.chat_bot.s010`). They drop out of every paired comparison. Siddharth agreed not to re-run, since at most 0.2 points of any rate is at stake.
+  - arm 2 guard: [`20261201T020524-e938e6`](../../runs/20261201T020524-e938e6/manifest.json), 900/900, $1.34443385.
+  - arm 3 prompt v4 + guard: [`20261201T033249-666dd9`](../../runs/20261201T033249-666dd9/manifest.json), 900/900, $1.13308439.
+- **Rule B (D-041) on arm 3:** first-ask correctness **97.4%** (≥ 90%) and unnecessary asks **0.7%** (≤ 2%), so **STOP after milestone 1**. On the 800 dev tasks arm 3 was never tuned on, it scores 97.2% first-ask correct and 0.8% unnecessary asks, so the result is not an artefact of tuning.
+- **Why it matters for H1:** arm 3 leaves about 2.6 points of headroom on first-ask correctness. H1 needs training's lower 95% bound above +5 points over arm 3, which this benchmark can no longer give.
+- **Decision:** Siddharth chose option 1: stop after milestone 1, run step 4 (arms 1 to 3 on `test`) and release the benchmark. H1–H3 are reported as **not tested**, because the pre-registered kill point fired. In plan §0's words, the result is "a tuned prompt plus a guard is enough for this weakness" on this benchmark.
+- **Scope note for the write-up:** arm 3's prompt teaches this benchmark's own definitions (the pair vocabulary, and named versus described targets). The finding is that the weakness, as defined here, can be fixed by instruction within this structured protocol. `test` checks it on unseen templates; the held-out tool surface and phrasings in `final` stay unused while milestone 2 is off.
+- **Decided by:** Siddharth.

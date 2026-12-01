@@ -151,3 +151,9 @@ One entry per change to the direction or to [plan.md](../plan.md), newest last. 
 - **Changed in the plan:** the §8 step 3 kill point is now ≥ 90% first-ask correctness and ≤ 2% unnecessary asks, on the canonical full-dev run. Before, it required zero unnecessary asks.
 - **Effect on budget or schedule:** none.
 - **Commit / PR:** `g5/kill-rule` PR.
+
+## P-021: Milestone 2 not started after the kill point (2026-12-01)
+- **Trigger:** G-5 ([D-044](DECISIONS.md)).
+- **Changed in the plan:** the status line, and a note at the top of milestone 2. Nothing else is removed; milestone 2 stays in the plan as written.
+- **Effect on budget or schedule:** SFT, the RL pilot, the RL run and the final evaluation are not spent. Remaining work: step 4 (arms 1 to 3 on `test`, capped at $7.50) and the milestone 1 release.
+- **Commit / PR:** `g5/stop-after-m1` PR.
