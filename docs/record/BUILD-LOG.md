@@ -140,4 +140,6 @@ One entry per step, written when the step ends. Step definitions and acceptance 
   - Template clustering is strong (design effect about 9), so `final` will need more than the plan's 1,200 floor. The sizing comes after arm 3.
   - Ctrl+C did not stop queued episodes. Fixed in the D-036 PR.
 - **Update 2026-11-30, arm 3 tuning:** prompt v1 → v4 on the first 100 `dev` tasks (D-033, D-038, D-040, D-042, D-043). Two ambiguous task kinds were reworded (generator v3 and v4, D-037, D-039). Arm 3 is frozen at v4: first-ask correctness 99% on the tuning sample. Tuning runs cost $0.64 in total. Spent: $6.15 / $100.
+- **Update 2026-12-01, canonical runs and G-5:** arms 1 to 3 on all of `dev`, from the frozen instrument (`cfdf65f`); run IDs are in [D-044](DECISIONS.md). Arm 3: 97.4% first-ask correct and 0.7% unnecessary asks, so rule B says stop. Siddharth chose to stop after milestone 1. Arm 3 − arm 2: first-ask +27.8 points (CI +18.8 to +37.2), unnecessary asks −19.8 (−28.8 to −12.0), false reports −8.4 (−12.2 to −4.7), task success +1.9 (−0.4 to +4.4). Spent: $9.92 / $100.
+- **Step 3 status:** closed. Acceptance met: predictions committed before any run (D-034), arms 1 to 3 measured on `dev`, tokens per episode measured, q measured, and the kill point evaluated. The `final` size is not needed while milestone 2 is off.
 

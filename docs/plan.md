@@ -1,6 +1,6 @@
 # Plan: what does post-training add on top of a free safety guard?
 
-Status: plan v3, not started.
+Status: plan v3. Milestone 1 under way; milestone 2 not started, because the G-5 kill point fired ([D-044](record/DECISIONS.md)).
 
 - **Compute.** Every measurement uses paid Tinker runs. The free tier is used only for tiny smoke tests, never for numbers we publish. Hard cap $100, enforced in code (§9).
 - **Schedule checkpoint.** At 3 weeks, or when milestone 1 is done if that comes first, decide whether to continue to milestone 2. My rough guess is 2.5–4 weeks in total, with milestone 1 taking about 2.
@@ -264,6 +264,8 @@ Each step ends with acceptance tests. Merge to `main` only when CI is green.
 | 4 | Arms 1–3 on `test`. Results generated from the registry. Release `v0.1-benchmark` | `uv run safeact regrade-all` reproduces every number. A README section shows one trace you can grade by hand. |
 
 ### Milestone 2: training (paid, within the budget guard)
+
+*Not started: the step 3 kill point fired on 2026-12-01 and Siddharth chose to stop after milestone 1 ([D-044](record/DECISIONS.md)). Kept here as planned.*
 
 | Step | Deliverable | Acceptance |
 |---|---|---|
