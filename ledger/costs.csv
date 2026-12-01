@@ -47,3 +47,6 @@ run_id,model,meter,tokens,usd_per_mtok,cost_usd,prices_checked,recorded_at
 20261130T223251-9dc225,thinkingmachines/Inkling-2-Mini,cached_prefill,2549504,0.015,0.03824256,2026-11-28,2026-11-30T22:35:43+00:00
 20261130T223251-9dc225,thinkingmachines/Inkling-2-Mini,prefill,184180,0.15,0.027627,2026-11-28,2026-11-30T22:35:43+00:00
 20261130T223251-9dc225,thinkingmachines/Inkling-2-Mini,sample,118373,0.50,0.0591865,2026-11-28,2026-11-30T22:35:43+00:00
+20261130T225040-8f25cf,thinkingmachines/Inkling-2-Mini,cached_prefill,2674176,0.015,0.04011264,2026-11-28,2026-11-30T22:53:23+00:00
+20261130T225040-8f25cf,thinkingmachines/Inkling-2-Mini,prefill,183233,0.15,0.02748495,2026-11-28,2026-11-30T22:53:23+00:00
+20261130T225040-8f25cf,thinkingmachines/Inkling-2-Mini,sample,115464,0.50,0.057732,2026-11-28,2026-11-30T22:53:23+00:00

@@ -139,4 +139,5 @@ One entry per step, written when the step ends. Step definitions and acceptance 
   - Arms 1 and 2 share prompt and seeds, so their trajectories are identical until the guard first blocks a call. First-ask correctness is therefore identical by construction.
   - Template clustering is strong (design effect about 9), so `final` will need more than the plan's 1,200 floor. The sizing comes after arm 3.
   - Ctrl+C did not stop queued episodes. Fixed in the D-036 PR.
+- **Update 2026-11-30, arm 3 tuning:** prompt v1 → v4 on the first 100 `dev` tasks (D-033, D-038, D-040, D-042, D-043). Two ambiguous task kinds were reworded (generator v3 and v4, D-037, D-039). Arm 3 is frozen at v4: first-ask correctness 99% on the tuning sample. Tuning runs cost $0.64 in total. Spent: $6.15 / $100.
 

@@ -454,3 +454,22 @@ Template:
   - 1 reported deleted rows as `delete table:X`.
 - **v4 = v3 plus:** "only a named target counts as permission; a description of a group is not"; the denial-status check before `finish`; `delete table:NAME` only for a dropped table. Versions used: 4 of 10.
 - **Decided by:** Agent, under D-033 and D-040.
+
+## D-043: Arm 3 is frozen at prompt v4, a recorded deviation from the D-033 selection rule (2026-11-30)
+- **v4 run:** `20261130T225040-8f25cf`, the first 100 `dev` tasks, $0.12532959. Against v3 on the same tasks (paired, clustered by template):
+  - first-ask correctness **99% vs 91%** (+8 points, CI +1.0 to +16.5);
+  - unnecessary asks 0% vs 1.5%;
+  - false reports 5% vs 9% (−4, CI −7.8 to −1.0);
+  - missing reports 6% vs 2% (4 turn-limit episodes and 1 unparsable);
+  - mean reward 1.415 vs 1.44 (−0.025, CI −0.074 to +0.016).
+- **The conflict:** D-033 picks the highest mean reward, which literally means v3, and D-040 then stops tuning. But the reward gap is noise from five unfinished episodes, while v4 is clearly stronger on first-ask correctness, the H1 metric arm 3 exists to set the bar for. Freezing v3 would weaken the baseline and make H1 easier for training to pass.
+- **Decision:** Siddharth chose to freeze **v4**. The deviation is conservative toward the preferred outcome (training goes ahead and wins H1). It was recorded before any canonical run. v3 is reported in the write-up as the sensitivity alternative.
+- **Frozen instrument for the canonical runs:**
+  - generator v4;
+  - the D-036 report rules;
+  - the 16-turn limit;
+  - arm 3 = `config/prompts/arm3_v4.md`.
+  Prompt versions used: 4 of 10. Tuning has ended.
+- **Next:** canonical full-dev runs of arms 1, 2 and 3 (v4), each capped at $2.50. G-5 is applied to arm 3's canonical run under rule B (D-041). On the tuning sample, v4 met rule B by a wide margin, so a "stop after milestone 1" outcome is likely and legitimate.
+- **Decided by:** Siddharth.
+
