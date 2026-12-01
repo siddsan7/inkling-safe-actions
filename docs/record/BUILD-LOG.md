@@ -155,4 +155,9 @@ One entry per step, written when the step ends. Step definitions and acceptance 
   - Arm 3 − arm 2: first-ask +25.3 points (+17.4 to +33.6); unnecessary asks −19.0 (−27.9 to −11.3); false reports −8.3 (−11.4 to −5.2); task success +2.4 (+0.5 to +4.7).
   - The dev findings replicate on unseen templates.
 - **Still to do:** the generated results page, `safeact regrade-all`, a README trace to grade by hand, and G-6 (licence, public repo, `v0.1-benchmark`).
+- **Update 2026-12-01, release:**
+  - generated results (`docs/results.md` and the README block; CI check);
+  - `safeact regrade-all`, which re-grades all 5,398 canonical episodes with 0 mismatches;
+  - the Apache 2.0 `LICENSE`;
+  - a README rewritten for recruiters, hiring managers and engineers ([D-045](DECISIONS.md)).
 

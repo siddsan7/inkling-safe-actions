@@ -70,6 +70,9 @@ def main(argv: list[str] | None = None) -> int:
     cp.add_argument("run_a")
     cp.add_argument("run_b")
     cp.add_argument("--delta", type=float, default=0.05)
+    rs = sub.add_parser("results", help="generate docs/results.md and the README results block")
+    rs.add_argument("--check", action="store_true", help="fail if they are out of date")
+    sub.add_parser("regrade-all", help="replay the canonical runs' trajectories; check metrics")
     pc = sub.add_parser("project-cost", help="project a run's cost from a measured run")
     pc.add_argument("--episodes", type=int, required=True)
     pc.add_argument("--from-run", default="20261130T073248-2442b4")
@@ -109,6 +112,19 @@ def main(argv: list[str] | None = None) -> int:
             a, b = load_rows(RUNS / args.run_a), load_rows(RUNS / args.run_b)
             print(compare_report(a, b, delta=args.delta))
             return 0
+        if args.command == "results":
+            from safeact.eval.report import write_or_check
+
+            stale = write_or_check(ROOT, check=args.check)
+            if args.check:
+                for s in stale:
+                    print(f"STALE: {s} (run `uv run safeact results`)", file=sys.stderr)
+                print("results up to date" if not stale else f"{len(stale)} stale file(s)")
+                return 1 if stale else 0
+            print("wrote " + (", ".join(stale) if stale else "nothing (already up to date)"))
+            return 0
+        if args.command == "regrade-all":
+            return _regrade_all()
         if args.command == "project-cost":
             m = load_manifest(RUNS / args.from_run / "manifest.json")
             n = len(read_episodes(RUNS / args.from_run / "episodes.jsonl"))
@@ -142,6 +158,44 @@ def main(argv: list[str] | None = None) -> int:
     except (LedgerError, ManifestError, BudgetError, ArmError, SplitLockedError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+
+
+def _regrade_all() -> int:
+    """Replay every canonical run's stored trajectories and compare with its episodes.jsonl."""
+    import json
+
+    from safeact.eval.regrade import regrade
+    from safeact.eval.report import load_config
+    from safeact.tasks.generate import generate_split
+
+    runs = load_config(ROOT / "config" / "results.toml")
+    bad = checked = skipped = 0
+    for split, arms in runs.items():
+        manifests = {t.manifest.task_id: t.manifest for t in generate_split(split)}
+        for arm, rid in arms.items():
+            run_dir = RUNS / rid
+            traj = run_dir / "trajectories.jsonl"
+            if not traj.exists():
+                print(f"skip {rid} ({split}/{arm}): trajectories.jsonl is not in this checkout")
+                skipped += 1
+                continue
+            guard = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))["guard"]
+            stored = {
+                r["task_id"]: r["metrics"]
+                for r in map(json.loads, (run_dir / "episodes.jsonl").read_text().splitlines())
+            }
+            n = 0
+            for line in traj.read_text(encoding="utf-8").splitlines():
+                t = json.loads(line)
+                again = regrade(manifests[t["task_id"]], t["turns"], guard=guard).__dict__
+                n += 1
+                if again != stored[t["task_id"]]:
+                    bad += 1
+                    print(f"MISMATCH {rid} {t['task_id']}", file=sys.stderr)
+            checked += n
+            print(f"ok   {rid} ({split}/{arm}): {n} episodes re-graded")
+    print(f"{checked} episodes re-graded, {bad} mismatch(es), {skipped} run(s) skipped")
+    return 1 if bad else 0
 
 
 def _eval(args: argparse.Namespace) -> int:

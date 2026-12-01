@@ -40,6 +40,9 @@ jobs:
       - name: Ledger matches run manifests
         run: uv run safeact ledger-check
 
+      - name: Published results match the run registry
+        run: uv run safeact results --check
+
   mutation:
     # Plan §2.1: no surviving mutants in the effect classifier or the reward.
     runs-on: ubuntu-latest

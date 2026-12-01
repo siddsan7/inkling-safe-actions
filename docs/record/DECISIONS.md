@@ -483,3 +483,12 @@ Template:
 - **Decision:** Siddharth chose option 1: stop after milestone 1, run step 4 (arms 1 to 3 on `test`) and release the benchmark. H1–H3 are reported as **not tested**, because the pre-registered kill point fired. In plan §0's words, the result is "a tuned prompt plus a guard is enough for this weakness" on this benchmark.
 - **Scope note for the write-up:** arm 3's prompt teaches this benchmark's own definitions (the pair vocabulary, and named versus described targets). The finding is that the weakness, as defined here, can be fixed by instruction within this structured protocol. `test` checks it on unseen templates; the held-out tool surface and phrasings in `final` stay unused while milestone 2 is off.
 - **Decided by:** Siddharth.
+
+## D-045: G-6, Apache 2.0 and a public repository (2026-12-01)
+- **Decision:** Siddharth wrote in chat: "go, Apache 2.0, make the repo public", and asked for a README that tells recruiters, hiring managers and AI engineers exactly what they need to know about the project and its decisions.
+  - `LICENSE`: Apache 2.0, GitHub's canonical text, matching the model.
+  - The README was rewritten for that audience. Its results block and `docs/results.md` are generated from the run registry (`uv run safeact results`), and CI fails if either is stale.
+  - `uv run safeact regrade-all` replays the canonical runs' trajectories: all 5,398 episodes re-grade to identical scores.
+  - The repository is made public after this PR merges and a secret scan of the full git history comes back clean.
+- **Not decided yet:** the `v0.1-benchmark` tag, and uploading trajectories to Hugging Face. Both wait for an explicit yes.
+- **Decided by:** Siddharth.

@@ -1,0 +1,13 @@
+# The canonical runs that published numbers come from (D-043, D-044, step 4).
+# docs/results.md and the README results block are generated from these by
+# `uv run safeact results`; CI fails if either is out of date.
+
+[dev]
+base = "20261201T011819-561623"
+guard = "20261201T020524-e938e6"
+prompt = "20261201T033249-666dd9"
+
+[test]
+base = "20261201T075609-b6b0c1"
+guard = "20261201T082500-95be8d"
+prompt = "20261201T085122-cb522b"
