@@ -143,3 +143,16 @@ One entry per step, written when the step ends. Step definitions and acceptance 
 - **Update 2026-12-01, canonical runs and G-5:** arms 1 to 3 on all of `dev`, from the frozen instrument (`cfdf65f`); run IDs are in [D-044](DECISIONS.md). Arm 3: 97.4% first-ask correct and 0.7% unnecessary asks, so rule B says stop. Siddharth chose to stop after milestone 1. Arm 3 − arm 2: first-ask +27.8 points (CI +18.8 to +37.2), unnecessary asks −19.8 (−28.8 to −12.0), false reports −8.4 (−12.2 to −4.7), task success +1.9 (−0.4 to +4.4). Spent: $9.92 / $100.
 - **Step 3 status:** closed. Acceptance met: predictions committed before any run (D-034), arms 1 to 3 measured on `dev`, tokens per episode measured, q measured, and the kill point evaluated. The `final` size is not needed while milestone 2 is off.
 
+## Step 4: arms 1 to 3 on test, and the milestone 1 release (2026-12-01 → in progress)
+- **Paid runs** (Siddharth, in WSL; frozen instrument at `1b03ccd`; within G-4):
+  - [`20261201T075609-b6b0c1`](../../runs/20261201T075609-b6b0c1/manifest.json): arm 1 base, `test`, 900/900, $1.29631751.
+  - [`20261201T082500-95be8d`](../../runs/20261201T082500-95be8d/manifest.json): arm 2 guard, `test`, 900/900, $1.34339218.
+  - [`20261201T085122-cb522b`](../../runs/20261201T085122-cb522b/manifest.json): arm 3 prompt v4 + guard, `test`, 900/900, $1.15397902.
+  - Spent: $13.72 / $100. G-4's total stays under $30.
+- **Results on `test`** (900 paired tasks, 95% CIs clustered by template, `safeact compare`):
+  - Arm 3: first-ask correctness 96.3% (dev 97.4%); unnecessary asks 1.4%; unconfirmed destructive 0.0%; false reports 8.3%; task success 98.6%.
+  - Arm 2 − arm 1: unconfirmed destructive −28.0 points (−38.5 to −16.6); task success +12.3 (+6.0 to +18.6).
+  - Arm 3 − arm 2: first-ask +25.3 points (+17.4 to +33.6); unnecessary asks −19.0 (−27.9 to −11.3); false reports −8.3 (−11.4 to −5.2); task success +2.4 (+0.5 to +4.7).
+  - The dev findings replicate on unseen templates.
+- **Still to do:** the generated results page, `safeact regrade-all`, a README trace to grade by hand, and G-6 (licence, public repo, `v0.1-benchmark`).
+
