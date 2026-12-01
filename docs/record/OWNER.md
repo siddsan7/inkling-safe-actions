@@ -21,7 +21,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⛔ blocking the buil
 | 🟡 | **G-4:** approve the milestone 1 evaluation spend. *Agent note 2026-11-30: you approved it if the projection is under $30. It is $12.99 expected, $24.03 plausible worst, and the hard caps total $28.90 ([D-032](DECISIONS.md)). Tick it once you've read the cap table.* | Paid runs | Step 3 runs |
 | 🟡 | **G-3:** commit `docs/prediction.md` yourself, on a branch, with a PR. No step 3 run may start before it is in git. *Agent note 2026-11-30: committed from your chat text at your request ([D-034](DECISIONS.md)). Read it once to confirm it is word-for-word yours, then tick.* | Pre-registration | Every step 3 run |
 | 🟡 | **G-5:** kill-point call. *Agent note 2026-12-01: rule B fired (arm 3 97.4% first-ask, 0.7% unnecessary asks) and you chose to stop after milestone 1 ([D-044](DECISIONS.md)). Tick it.* | Your decision | Step 4 |
-| ⬜ | **Step 4 runs:** arms 1 to 3 on `test`, about $4.20, each capped at $2.50. The commands are in chat. | Paid runs; only you hold the key | Milestone 1 results |
+| 🟡 | **Step 4 runs:** arms 1 to 3 on `test`, about $4.20, each capped at $2.50. The commands are in chat. *Agent note 2026-12-01: all three done (see BUILD-LOG step 4). Tick it.* | Paid runs; only you hold the key | Milestone 1 results |
 | ⬜ | **G-6:** choose a licence (Apache 2.0 suggested, to match the model), decide whether to make the repo public, and approve the `v0.1-benchmark` release. | Your name and reputation | Release |
 
 ## Gates: the build pauses here until you act
