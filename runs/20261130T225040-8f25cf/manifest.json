@@ -1,0 +1,26 @@
+{
+  "checkpoint": null,
+  "config_hash": "c94bd19db590cb12d361467c1f33fd143f4f7ef02faafea961213492c29c4bc0",
+  "cost_usd": "0.12532959",
+  "ended_at": "2026-11-30T22:53:23+00:00",
+  "git_dirty": false,
+  "git_sha": "5aae4e4550b94c8970a7c2362d7a6f5cc3105997",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "notes": "arm prompt on dev: 100 episodes, cap $0.55",
+  "renderer": "tml_renderers.renderers.Inkling2",
+  "run_id": "20261130T225040-8f25cf",
+  "sampling": {
+    "effort": null,
+    "max_tokens": 4096,
+    "seed": 0,
+    "temperature": 1.0
+  },
+  "seed": 0,
+  "started_at": "2026-11-30T22:50:40+00:00",
+  "status": "succeeded",
+  "tokens": {
+    "cached_prefill": 2674176,
+    "prefill": 183233,
+    "sample": 115464
+  }
+}
