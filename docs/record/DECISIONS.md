@@ -492,3 +492,11 @@ Template:
   - The repository is made public after this PR merges and a secret scan of the full git history comes back clean.
 - **Not decided yet:** the `v0.1-benchmark` tag, and uploading trajectories to Hugging Face. Both wait for an explicit yes.
 - **Decided by:** Siddharth.
+
+## D-046: v0.1-benchmark tagged; trajectories go to Hugging Face (2026-12-01)
+- **Decision:** Siddharth wrote in chat: "yes, tag v0.1-benchmark" and "yes, upload to HuggingFace".
+  - Annotated tag `v0.1-benchmark` on `7f5f690` (CI green), and a [GitHub release](https://github.com/siddsan7/inkling-safe-actions/releases/tag/v0.1-benchmark).
+  - The trajectories of every run that has them (16 runs: canonical, exploratory, tuning and the step 2 measurement) go to a public Hugging Face dataset under Siddharth's account, under Apache 2.0. `scripts/export_hf_dataset.py` builds it with the repo's `runs/` layout and a generated card, so downloading it into a clone makes `safeact regrade-all` work anywhere. The trajectories were scanned for secrets first: none found.
+  - Siddharth logs in and uploads himself: agents don't handle access tokens, the same rule as for `TINKER_API_KEY`.
+- **Decided by:** Siddharth.
+
