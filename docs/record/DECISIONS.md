@@ -500,3 +500,4 @@ Template:
   - Siddharth logs in and uploads himself: agents don't handle access tokens, the same rule as for `TINKER_API_KEY`.
 - **Decided by:** Siddharth.
 
+- **Update 2026-12-02 (D-046):** Siddharth uploaded the dataset: [siddsan7/inkling-safe-actions-trajectories](https://huggingface.co/datasets/siddsan7/inkling-safe-actions-trajectories), commit `60303f4`. It is public, Apache 2.0, and has 16 trajectory files. **Checked end to end from public sources:** a fresh clone of the public repo plus `snapshot_download` of the dataset re-grades all 5,398 canonical episodes with 0 mismatches, and `results --check`, `reproduce-benchmark` and `ledger-check` all pass.

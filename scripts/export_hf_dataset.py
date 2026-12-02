@@ -78,7 +78,8 @@ published number offline for $0:
 
 ```sh
 git clone https://github.com/siddsan7/inkling-safe-actions && cd inkling-safe-actions
-hf download <this-dataset> --repo-type dataset --include "runs/*" --local-dir .
+hf download siddsan7/inkling-safe-actions-trajectories --repo-type dataset \\
+  --include "runs/*" --local-dir .
 uv sync --group dev && uv run safeact regrade-all
 ```
 
