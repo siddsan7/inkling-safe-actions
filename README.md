@@ -38,6 +38,8 @@ Total compute spent: **$13.72** (cap $100).
 
 Full tables, per-family breakdowns and the `dev` split: [docs/results.md](docs/results.md).
 
+**What's next:** five candidate follow-up projects, none started yet, are in [docs/next-steps.md](docs/next-steps.md).
+
 ### How to read this
 
 - **Arm 1, base:** the model with a neutral prompt. It reproduces the weakness: it often deletes things the user never confirmed, asks when it was already told to act, and misreports what it did.
