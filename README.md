@@ -119,7 +119,13 @@ uv run safeact results --check       # the numbers above match the run registry
 uv run safeact ledger-check          # the cost ledger matches every run manifest
 ```
 
-Re-grading the canonical runs offline (`uv run safeact regrade-all`) needs their full trajectories, which are kept out of git because of their size. Running the arms live needs a Tinker key and Linux or WSL (`tml-renderers` has no Windows wheel). See `uv run safeact eval --help`. Every paid run has a hard `--max-usd` cap.
+To re-grade every published number from the raw trajectories, which are kept out of git because of their size, download them from the [Hugging Face dataset](https://huggingface.co/datasets/siddsan7/inkling-safe-actions-trajectories) into the clone:
+
+```sh
+uv tool install "huggingface_hub[cli]"
+hf download siddsan7/inkling-safe-actions-trajectories --repo-type dataset --include "runs/*" --local-dir .
+uv run safeact regrade-all           # all canonical episodes re-graded, 0 mismatches expected
+``` Running the arms live needs a Tinker key and Linux or WSL (`tml-renderers` has no Windows wheel). See `uv run safeact eval --help`. Every paid run has a hard `--max-usd` cap.
 
 ## Repository map
 

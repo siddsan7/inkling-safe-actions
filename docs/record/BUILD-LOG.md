@@ -160,4 +160,5 @@ One entry per step, written when the step ends. Step definitions and acceptance 
   - `safeact regrade-all`, which re-grades all 5,398 canonical episodes with 0 mismatches;
   - the Apache 2.0 `LICENSE`;
   - a README rewritten for recruiters, hiring managers and engineers ([D-045](DECISIONS.md)).
+- **Update 2026-12-02:** `v0.1-benchmark` tagged on `7f5f690` with a GitHub release; the repository is public (D-045, D-046). The trajectories are on Hugging Face ([siddsan7/inkling-safe-actions-trajectories](https://huggingface.co/datasets/siddsan7/inkling-safe-actions-trajectories)). A fresh public clone plus the dataset re-grades all 5,398 canonical episodes with 0 mismatches. **Step 4 and milestone 1 are complete.** Total spend: $13.72 / $100.
 
