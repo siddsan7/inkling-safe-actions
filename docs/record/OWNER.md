@@ -23,6 +23,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⛔ blocking the buil
 | 🟡 | **G-5:** kill-point call. *Agent note 2026-12-01: rule B fired (arm 3 97.4% first-ask, 0.7% unnecessary asks) and you chose to stop after milestone 1 ([D-044](DECISIONS.md)). Tick it.* | Your decision | Step 4 |
 | 🟡 | **Step 4 runs:** arms 1 to 3 on `test`, about $4.20, each capped at $2.50. The commands are in chat. *Agent note 2026-12-01: all three done (see BUILD-LOG step 4). Tick it.* | Paid runs; only you hold the key | Milestone 1 results |
 | 🟡 | **G-6:** choose a licence (Apache 2.0 suggested, to match the model), decide whether to make the repo public, and approve the `v0.1-benchmark` release. *Agent note 2026-12-01: Apache 2.0 and public chosen ([D-045](DECISIONS.md)). Still open: the `v0.1-benchmark` tag, and trajectories on Hugging Face.* | Your name and reputation | Release |
+| ⬜ | **Upload the trajectories to Hugging Face** ([D-046](DECISIONS.md)): log in with your own token, then run `scripts/export_hf_dataset.py` and `hf upload` (the steps are in chat). Then tell the agent the dataset name, so the README can link it. | Your account and token | `regrade-all` for everyone |
 
 ## Gates: the build pauses here until you act
 

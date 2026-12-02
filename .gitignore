@@ -12,3 +12,6 @@ build/
 runs/*/trajectories.jsonl
 mutants/
 mutmut.log
+
+# Built by scripts/export_hf_dataset.py for upload to Hugging Face
+hf_dataset/
