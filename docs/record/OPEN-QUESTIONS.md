@@ -10,6 +10,8 @@ Each unknown the plan depends on, how it will be resolved, and the answer once k
 | Q-8 | Cost per RL step, measured | Final RL step count | Step 7 (budget check 3) | Open |
 | Q-9 | Is Agent-SafetyBench or OpenAgentSafety runnable locally for free, and under what licence? | Optional external check | Before step 9 | Open |
 | Q-12 | All splits share the same 30 scenario kinds, and the bootstrap clusters by template (kind × domain). If outcomes depend mostly on the kind, CIs clustered by template are too narrow. Should step 3 and step 9 also report CIs clustered by kind, as a check? | Honest CIs for H1–H3 | Step 3 | Open |
+| Q-18 | Project 5: does the MCP Python SDK support elicitation, and do clients (Claude Code first) show its question to the human? | Without it, the MCP server can't get the user's approval without the model being able to approve itself, so it fails closed | Project 5, milestone 0 | Open |
+| Q-19 | Project 5: does `prompts/general.md` (the benchmark prompt with benchmark-only parts removed) keep the tested prompt's effect? | The README must call it untested until it is measured | Optional paid benchmark run, after Siddharth approves | Open |
 
 ## Resolved
 

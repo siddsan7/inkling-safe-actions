@@ -501,3 +501,25 @@ Template:
 - **Decided by:** Siddharth.
 
 - **Update 2026-12-02 (D-046):** Siddharth uploaded the dataset: [siddsan7/inkling-safe-actions-trajectories](https://huggingface.co/datasets/siddsan7/inkling-safe-actions-trajectories), commit `60303f4`. It is public, Apache 2.0, and has 16 trajectory files. **Checked end to end from public sources:** a fresh clone of the public repo plus `snapshot_download` of the dataset re-grades all 5,398 canonical episodes with 0 mismatches, and `results --check`, `reproduce-benchmark` and `ledger-check` all pass.
+
+## D-047: Start project 5 (guard + prompt middleware); build plan drafted (2026-12-02)
+- **Decision:** Siddharth wrote in chat: "Okay, lets build this out. Draft up a plan that Sonnet 5.5 can use to build this out", choosing project 5 of [next-steps.md](../next-steps.md).
+  - The plan is [docs/project-5-middleware-plan.md](../project-5-middleware-plan.md). It is copied into the new repository as its `docs/plan.md` once that repository exists.
+  - The project is free: no paid runs are in its scope. A later benchmark run to validate the general prompt would need its own approval.
+- **Proposed by the agent, not decided:** port the effect classifier rather than depend on `safeact`; nothing pre-authorized by default; v1 limited to file and SQLite tools, with git used only to judge what is recoverable; MCP confirmation through elicitation, failing closed where a client lacks it. Siddharth approves or changes these with the plan.
+- **Decided by:** Siddharth (start the project); the plan's choices are pending his approval.
+
+## D-048: Project 5 name, porting and publishing (2026-12-02)
+- **Decision:** Siddharth answered the plan's choices in chat: "safe-actions; copy; ... yes, publish after we build it and prove it works well".
+  - The package and repository are named `safe-actions` (`siddsan7/safe-actions`). The PyPI name was free when checked on 2026-12-02, but it is not reserved.
+  - The effect classifier is copied into the new package; it does not depend on `safeact`.
+  - Publish to PyPI only after the build and its proof: the acceptance checks, the benchmark parity check, and a recorded live Claude Code session. Siddharth publishes from his own account.
+- **Still open:** the default pre-approval, which Siddharth asked to have explained.
+- **Decided by:** Siddharth.
+
+## D-049: Project 5 default pre-approval; repository created (2026-12-02)
+- **Decision:** Siddharth wrote in chat: "A, create a repo yourself with that name".
+  - Option A: by default nothing is pre-approved. The guard blocks every unconfirmed loss, even one the user named in chat, and the agent asks. A host can opt in with `authorized=`.
+  - The agent created [`siddsan7/safe-actions`](https://github.com/siddsan7/safe-actions) with `gh`: **private**, Apache 2.0, with GitHub's stub README and licence on `main`, so the first PR has a base. This replaces the plan's earlier "Siddharth creates the repository himself".
+- **Proposed, not decided:** the repository stays private until release. Making it public is Siddharth's call.
+- **Decided by:** Siddharth.
