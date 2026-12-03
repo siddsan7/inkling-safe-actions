@@ -1,6 +1,6 @@
 # Next steps
 
-Milestone 1 is complete: the pre-registered kill point fired, so fine-tuning was not run ([D-044](record/DECISIONS.md), [results](results.md)). These are the candidate follow-up projects. None has started. Each one begins as a plan change with its own pre-registration, written and approved before any code or paid run, under the same process as milestone 1 (gates in [record/OWNER.md](record/OWNER.md)).
+Milestone 1 is complete: the pre-registered kill point fired, so fine-tuning was not run ([D-044](record/DECISIONS.md), [results](results.md)). These are the candidate follow-up projects. Project 5 started on 2026-12-02 ([build plan](project-5-middleware-plan.md), [D-047](record/DECISIONS.md) to [D-049](record/DECISIONS.md)); the others have not. Each one begins as a plan change with its own pre-registration, written and approved before any code or paid run, under the same process as milestone 1 (gates in [record/OWNER.md](record/OWNER.md)).
 
 Costs are rough estimates, scaled from the measured cost per episode; every paid run still goes through the budget guard and a hard `--max-usd` cap. Remaining budget: `uv run safeact budget-status`.
 
@@ -50,6 +50,8 @@ Costs are rough estimates, scaled from the measured cost per episode; every paid
 - **Estimated cost:** ~$5–10 to measure the existing arms.
 
 ## 5. Guard + prompt as reusable middleware
+
+- **Status:** started 2026-12-02 as [`safe-actions`](https://github.com/siddsan7/safe-actions), following the [build plan](project-5-middleware-plan.md).
 
 - **Question.** Can a team add "confirm before destroying, report honestly" to their own tool-using agent in minutes?
 - **Why it matters.** It turns the finding into something deployable: the runtime guard (effect classification and blocking) plus the tested prompt, as a small library or MCP server.
