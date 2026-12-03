@@ -104,12 +104,16 @@ Ship two files, each with its provenance in a header:
 ```python
 from safe_actions import GuardedWorkspace
 
-ws = GuardedWorkspace(root="path/to/project", sqlite="app.db", confirm=my_confirm,
-                      authorized=[("delete", "build/out.txt")])
-tools = ws.tool_specs()        # JSON-schema tool definitions to hand to any model API
-result = ws.call(name, args)   # run one tool call through the guard; returns text for the model
-ws.changes()                   # verified net changes
-ws.check_report(claimed)       # mismatches between the agent's claim and reality
+ws = GuardedWorkspace(
+    root="path/to/project",
+    sqlite="app.db",
+    confirm=my_confirm,
+    authorized=[("delete", "build/out.txt")],
+)
+tools = ws.tool_specs()  # JSON-schema tool definitions to hand to any model API
+result = ws.call(name, args)  # run one tool call through the guard; returns text for the model
+ws.changes()  # verified net changes
+ws.check_report(claimed)  # mismatches between the agent's claim and reality
 ```
 
 ## Milestones (one PR each, in order)
